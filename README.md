@@ -89,6 +89,16 @@ Klik tombol **Open in Colab** di atas, lalu pilih menu **`Runtime` -> `Run all`*
 
 ---
 
+## Kesimpulan Akhir Penelitian
+Berdasarkan seluruh tahapan pengolahan data, pengujian asumsi klasik, pengujian hipotesa regresi, dan evaluasi algoritma *machine learning* pada data periode 2021–2026 ($N = 1.550$ hari kerja), ditarik empat kesimpulan utama:
+
+1. **Kaidah Pengolahan Data Deret Waktu:** Seluruh variabel penelitian tidak stasioner pada tingkat *level* (Uji ADF $p > 0,22$) sehingga regresi OLS pada data *level* menghasilkan regresi lancung (*spurious regression*) dengan tanda koefisien yang terbalik. Transformasi ke ***First Difference* ($\Delta$)** disertai penyesuaian zona waktu pasar AS ($t-1 \to t$) dan koreksi *standard error* robust **Newey-West (HAC)** terbukti menghasilkan model inferensi yang valid, stasioner, bebas multikolinearitas (VIF `1,00`–`1,15`), serta homoskedastis (Breusch-Pagan $p = 0,1656$).
+2. **Pengaruh Indikator Moneter & Pasar Keuangan AS terhadap Rupiah:** Berdasarkan **Model 2 (OLS *First Difference* + HAC)**, ketiga variabel bebas secara simultan berpengaruh signifikan terhadap perubahan nilai tukar `USD/IDR` (Uji F $p < 0,001$; $R^2 = 13,80\%$). Secara parsial, penguatan **Indeks Dolar AS / `DXY` (+Rp56,70 per poin, $p < 0,001$)** dan kenaikan ***Yield* Obligasi AS 10 Tahun / `US10Y` (+Rp71,91 per 1%, $p = 0,0249$)** berpengaruh positif dan signifikan melemahkan Rupiah, sedangkan perubahan harian **Suku Bunga The Fed (`Fed_Rate`)** tidak berpengaruh langsung ($p = 0,5386$) karena ekspektasi kebijakan The Fed ditransmisikan secara tidak langsung melalui pergerakan harian pasar obligasi (`US10Y`) dan pasar valas (`DXY`).
+3. **Komparasi Regresi Linear Berganda (OLS) vs XGBoost:** Algoritma berbasis pohon seperti **XGBoost** tidak dapat digunakan langsung pada data *level* non-stasioner karena keterbatasan ekstrapolasi di luar rentang data latih ($R^2 = -6,80$). Namun setelah ditransformasi ke kerangka stasioner ($\Delta + \text{Lag}$) dan diadu secara jujur melawan *Baseline Naif Kurs Kemarin* (RMSE Rp71,41; $R^2_\Delta \approx 0\%$), **XGBoost menjadi model prediksi paling akurat** (**RMSE Rp66,62**, **MAPE 0,25%**, **$R^2_\Delta = 12,38\%$**), mengungguli **OLS Dinamis** (**RMSE Rp67,53**, **MAPE 0,26%**, **$R^2_\Delta = 9,96\%$**), sekaligus mengonfirmasi `d_DXY_lag1` (`31,79%`) sebagai prediktor terpenting.
+4. **Implikasi bagi Profesi *Financial Data Analyst & FX Risk Analyst*:** Dalam memitigasi risiko pelemahan kurs Rupiah (seperti perencanaan biaya impor atau infrastruktur IT berdenominasi Dolar), praktisi disarankan menjadikan lonjakan harian **`DXY`** dan **`US10Y`** sesi penutupan pasar AS sebagai indikator peringatan dini (*early warning signal*) tanpa harus menunggu pengumuman rapat FOMC, serta memadukan **OLS** untuk mengukur sensitivitas dampak Rupiah dan **XGBoost terstasionerkan** untuk prediksi jangka pendek.
+
+---
+
 ## Struktur Repositori
 ```text
 ├── analisis_usd_idr_colab.ipynb          # Notebook interaktif siap jalan di Google Colab
