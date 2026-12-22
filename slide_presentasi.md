@@ -4,7 +4,7 @@
 *Analisis Pengaruh Kebijakan Suku Bunga The Fed, Indeks Dolar AS (DXY), dan Yield Obligasi AS 10 Tahun terhadap Nilai Tukar USD/IDR Periode 2021–2026 Menggunakan Regresi Linear Berganda dan XGBoost*
 
 **Pembagian Porsi Presentasi (Rata 3 Anggota):**
-1. **Fadhil Afiq Badruzzaman (`20240801119`)** $\rightarrow$ **Slide 1 – Slide 3** *(Pembuka, Profesi & Ketertarikan, Lingkup/Kriteria Data, Statistik Deskriptif & Bedah Grafik Tren 4 Variabel)*
+1. **Fadhil Afiq Badruzzaman (`20240801119`)** $\rightarrow$ **Slide 1 – Slide 3** *(Pembuka, Profesi & Ketertarikan, Lingkup/Kriteria Data & Arti Yield 10 Tahun, Statistik Deskriptif & Bedah Grafik Tren 4 Variabel)*
 2. **Rizqi Bagas Wicaksono (`20240801187`)** $\rightarrow$ **Slide 4 – Slide 6** *(Bedah Gambar Heatmap Korelasi, Bedah 4 Panel Grafik Uji Asumsi Klasik + HAC, Hasil Tabel Uji Hipotesis Model 2)*
 3. **Zefhana Ananda (`20240801047`)** $\rightarrow$ **Slide 7 – Slide 10** *(Bedah Grafik Gagalnya Model Statis, Bedah Grafik Adu Prediksi vs Kurs Kemarin, Bedah Grafik Feature Importance XGBoost, Kesimpulan Akhir)*
 
@@ -42,14 +42,14 @@
 
 ---
 
-### SLIDE 2 — Lingkup, Kriteria & Pembersihan Data
+### SLIDE 2 — Lingkup, Kriteria Data & Penjelasan Variabel (Termasuk Arti `US10Y`)
 **Pembicara:** Fadhil Afiq Badruzzaman (`20240801119`)
 
 * **a) Poin Siap Salin ke PPT/Canva:**
-  * **Lingkup Data:** Deret waktu harian **4 Januari 2021 – 18 Desember 2026** (**$N = 1.550$ hari kerja**), mencakup siklus bunga 0% pasca-pandemi hingga dinamika 2025–2026.
+  * **Lingkup Data (6 Tahun):** Deret waktu harian **4 Januari 2021 – 18 Desember 2026** (**$N = 1.550$ hari kerja**).
   * **Variabel & Sumber Resmi:** Target `USD_IDR` & fitur `DXY` (Yahoo Finance); fitur `Fed_Rate` (`DFF`) & `US10Y` (`DGS10`) dari **FRED Bank Sentral AS**.
-  * **Kriteria Pembersihan Data:** Penyelarasan hari libur (*forward-fill*) + koreksi **18 titik *bad-tick/glitch* harian** Yahoo Finance (>1,7% lonjakan sesaat dari median 31 hari).
-  * **Penyesuaian Zona Waktu:** Pasar Jakarta tutup sore sebelum pasar New York buka malam hari $\rightarrow$ perubahan Rupiah hari-$t$ ($\Delta \text{USD/IDR}_t$) merespons pasar AS sesi semalam ($\Delta X_{t-1}$).
+  * **Catatan `US10Y` (Obligasi 10 Tahun vs Data 6 Tahun):** *"10 Tahun"* adalah **nama produk/tenor jatuh tempo surat utangnya** (acuan standar global), sedangkan angka *yield*-nya diperdagangkan & berubah **setiap hari**, sehingga bisa diamati harian selama periode 6 tahun (2021–2026).
+  * **Kriteria Pembersihan & Zona Waktu:** Koreksi **18 hari *bad-tick/glitch*** Yahoo Finance + penyesuaian zona waktu pasar AS sesi semalam ($\Delta X_{t-1}$) terhadap kurs Rupiah hari ini ($\Delta \text{USD/IDR}_t$).
 * **b) Visual di Slide:** Cuplikan 5 baris pertama dari `scraping_data/dataset_final_clean.xlsx` (Sheet `Dataset_Bersih`):
 
 | Date | USD_IDR (Rp) | DXY (Poin) | US10Y (%) | Fed_Rate (%) |
@@ -61,7 +61,7 @@
 | 2021-01-08 | 13.892,98 | 90,10 | 1,13 | 0,09 |
 
 * **c) Skrip Bicara ("Cara Ngomong" — Fadhil):**
-  > *"Untuk datanya, kami ambil data harian resmi selama 6 tahun penuh dari awal 2021 sampai Desember 2026, totalnya 1.550 hari kerja. Suku bunga The Fed dan yield obligasi AS 10 tahun kami tarik dari FRED milik Bank Sentral AS, sedangkan indeks Dolar DXY dan kurs USD/IDR dari Yahoo Finance. Waktu cleaning, kami nemu 18 hari data glitch di Yahoo Finance yang loncat-loncat nggak wajar ratusan Rupiah sehari, jadi sudah kami bersihkan pakai filter median lokal dan interpolasi. Satu hal penting juga: karena pasar Rupiah tutup jam 4 sore WIB sebelum pasar AS buka malamnya, maka perubahan kurs Rupiah hari ini kami pasangkan dengan perubahan pasar AS sesi semalam."*
+  > *"Untuk datanya, kami ambil data harian resmi selama 6 tahun dari awal 2021 sampai Desember 2026, totalnya 1.550 hari kerja. Variabelnya ada kurs USD/IDR, suku bunga The Fed, indeks Dolar DXY, dan Yield Obligasi AS 10 Tahun atau US10Y. Biar nggak salah paham: '10 Tahun' di US10Y itu adalah jenis tenor surat utang pemerintah AS yang jadi patokan standar investor sedunia, bukan berarti datanya harus 10 tahun — karena obligasi ini diperjualbelikan tiap hari di pasar, angka yield hariannya berubah terus tiap hari kerja selama 2021 sampai 2026. Data ini juga sudah kami bersihkan dari 18 titik glitch Yahoo Finance, dan kami sesuaikan zona waktunya karena pasar Rupiah tutup sore sebelum pasar AS buka malamnya."*
 
 ---
 
@@ -76,7 +76,7 @@
 
 * **b) Gambar & Tabel di Slide (`01_tren_4_variabel.png` + `00_statistik_deskriptif.csv`):**
 
-![Pergerakan 4 Variabel Penelitian 2021-2026](01_tren_4_variabel.png)
+![Pergerakan 4 Variabel Penelitian 2021-2026](scraping_data/hasil_olah/01_tren_4_variabel.png)
 
 * **d) Bedah Visual Gambar Ini — Kenapa Grafiknya Bentuknya Begini?**
   1. **Garis Biru (Kiri Atas — `USD/IDR`):** Miring menanjak terus dari kiri ke kanan (Rp13.800-an ke Rp18.400-an). Ingat: di grafik kurs, **garis naik = Rupiah melemah** (butuh lebih banyak Rupiah buat beli 1 Dolar).
@@ -100,7 +100,7 @@
 
 * **b) Gambar di Slide (`02_heatmap_korelasi.png`):**
 
-![Heatmap Korelasi Pearson Level vs First Difference](02_heatmap_korelasi.png)
+![Heatmap Korelasi Pearson Level vs First Difference](scraping_data/hasil_olah/02_heatmap_korelasi.png)
 
 * **d) Bedah Visual Gambar Ini — Kenapa Warna Kiri & Kanan Beda Jauh?**
   1. **Cara baca warna:** Makin **merah pekat** mendekati `+1,00` artinya makin kompak bergerak searah; warna **abu-abu pucat** mendekati `0,00` artinya tidak bergerak barengan secara langsung.
@@ -123,7 +123,7 @@
 
 * **b) Gambar di Slide (`05_diagnostik_asumsi_klasik.png`):**
 
-![Diagnostik 4 Uji Asumsi Klasik OLS](05_diagnostik_asumsi_klasik.png)
+![Diagnostik 4 Uji Asumsi Klasik OLS](scraping_data/hasil_olah/05_diagnostik_asumsi_klasik.png)
 
 * **d) Bedah Visual 4 Panel Gambar Ini — Apa Arti Masing-masing Kotak?**
   1. **Kiri Atas (Histogram Biru — Normalitas):** Bentuknya sudah simetris seperti lonceng tepat di tengah angka `0` (artinya rata-rata tebakan tidak berat sebelah), tapi puncaknya agak lancip dan kakinya melebar ke kiri-kanan sampai $\pm$Rp300. Itu artinya di hari biasa kurs cuma goyang puluhan Rupiah, tapi sesekali ada hari "kejutan berita besar" yang bikin kurs loncat ratusan Rupiah.
@@ -177,7 +177,7 @@
 
 * **b) Gambar di Slide (`03_prediksi_vs_aktual.png` — Fokus Lihat PANEL A Bagian Atas):**
 
-![Komparasi Prediksi OLS vs XGBoost Panel A dan B](03_prediksi_vs_aktual.png)
+![Komparasi Prediksi OLS vs XGBoost Panel A dan B](scraping_data/hasil_olah/03_prediksi_vs_aktual.png)
 
 * **d) Bedah Visual PANEL A (Atas) — Kenapa Garis Oranye & Biru Jauh di Bawah Garis Hitam?**
   1. **Garis Hitam (`Aktual USD/IDR`):** Kurs asli di masa Test (akhir 2025–2026) yang terus menanjak dari Rp16.550 menembus **Rp18.427**.
@@ -213,7 +213,7 @@
 
 * **d) Bedah Visual PANEL B (Bawah) — Kenapa Semua Garisnya Nempel Rapat Banget?**
   1. **Kenapa di Panel B garis Hitam, Abu-abu, Biru, dan Hijau kelihatan berhimpitan rapat mengikuti tren naik sampai Rp18.427?** Karena sekarang model tidak menebak dari nol, melainkan berdiri di atas posisi kurs kemarin ($Y_{t-1}$) lalu menebak **berapa puluh Rupiah naik/turunnya hari ini ($\widehat{\Delta Y}_t$)**. Karena perubahan harian (~Rp45) jauh lebih kecil dibanding rentang sumbu Y (Rp16.500–Rp18.500), secara visual garisnya menempel mengikuti kurs aktual dengan mulus!
-  2. **Kenapa harus ada garis abu-abu `Baseline Kurs Kemarin`?** Karena karena garisnya sama-sama menempel, kalau kita cuma memamerkan $R^2 = 0,9876$, itu tidak jujur — sebab garis abu-abu *Kurs Kemarin* saja $R^2$-nya sudah `0,9858`!
+  2. **Kenapa harus ada garis abu-abu `Baseline Kurs Kemarin`?** Karena garisnya sama-sama menempel, kalau kita cuma memamerkan $R^2 = 0,9876$, itu tidak jujur — sebab garis abu-abu *Kurs Kemarin* saja $R^2$-nya sudah `0,9858`!
   3. **Di mana letak kemenangan OLS & XGBoost di gambar itu?** Pada ketepatan menebak **arah belokan harian**! Garis abu-abu *Kurs Kemarin* selalu **telat 1 hari** setiap kurs melonjak/turun (RMSE **Rp71,41**, kemampuan menebak perubahan $R^2_\Delta = 0\%$). Sedangkan garis biru **OLS Dinamis** dan terutama garis hijau **XGBoost Dinamis** mampu mengantisipasi sebagian lonjakan harian dari sinyal `DXY` & `US10Y`, sehingga RMSE turun ke **Rp67,53** dan **Rp66,62** ($R^2_\Delta$ naik ke **10,0%** dan **12,4%**)!
 
 * **c) Skrip Bicara ("Cara Ngomong" — Zefhana):**
@@ -232,7 +232,7 @@
 
 * **b) Gambar di Slide (`04_feature_importance.png`):**
 
-![Feature Importance XGBoost Statis vs Time-Series](04_feature_importance.png)
+![Feature Importance XGBoost Statis vs Time-Series](scraping_data/hasil_olah/04_feature_importance.png)
 
 * **d) Bedah Visual Gambar Ini — Kenapa Urutan Batang Kiri & Kanan Berubah Total?**
   1. **Batang Oranye (Kiri — Model Statis):** Batang `Fed_Rate` panjang sendirian sampai `0,57` (57%), sedangkan `DXY` pendek banget (`0,07`). Ini menjelaskan secara visual **kenapa XGBoost Statis tadi hancur di Slide 7**: dia terlalu menghafal angka `Fed_Rate` masa latihan!
@@ -256,8 +256,12 @@
 
 ---
 
-## BAGIAN 2: KAMUS ANGKA "BAHASA MANUSIA"
-*(Pegangan wajib buat bertiga biar paham luar-dalam semua angka di tabel tanpa bingung istilah rumit)*
+## BAGIAN 2: KAMUS ANGKA & ISTILAH "BAHASA MANUSIA"
+*(Pegangan wajib buat bertiga biar paham luar-dalam semua angka & istilah tanpa bingung jargon rumit)*
+
+0. **Kenapa Namanya *"Yield Obligasi AS 10 Tahun (`US10Y`)"* Padahal Data Kita Cuma 6 Tahun (2021–2026)?**
+   * *Artinya:* **"10 Tahun" itu adalah nama jenis produk surat utangnya (masa jatuh tempo / tenor kontrak obligasinya), BUKAN panjang minimal tahun data penelitian!**
+   * *Analogi gampang:* Persis seperti kita meneliti **"perubahan bunga KPR Rumah Tenor 15 Tahun"** selama tahun 2021–2026. Walaupun KPR-nya berjangka 15 tahun, angka suku bunganya diumumkan dan berubah setiap waktu. Pemerintah AS menerbitkan berbagai jenis surat utang (tenor 2 tahun, **10 tahun**, 30 tahun), dan surat utang **tenor 10 tahun (`US10Y`)** ini diperjualbelikan investor **setiap hari** di bursa dunia sehingga *yield* (imbal hasil `%` per tahunnya) bergerak naik-turun **setiap hari**. Tenor 10 tahun dipilih karena merupakan **tolok ukur standar global (*global benchmark*)** yang paling memengaruhi arus modal keluar-masuk negara berkembang seperti Indonesia.
 
 1. **Uji ADF (`p > 0,22` di Level vs `p = 0,0000` di First Difference):**
    * *Artinya:* Cek apakah datanya "jalan terus naik/turun tanpa patokan rata-rata tetap" atau "stabil bolak-balik di sekitar angka nol". Kalau `p < 0,05` berarti **Stasioner (stabil & aman diregresi)**. Data mentah kita `p > 0,22` (nggak stabil), makanya kita ambil **selisih perubahan hariannya ($\Delta$)** yang `p = 0,0000` (stabil 100%).
@@ -284,20 +288,23 @@
 
 ## BAGIAN 3: Q&A PERTANYAAN JEBAKAN DOSEN (JAWABAN SINGKAT 2–3 KALIMAT)
 
-1. **Dosen: *"Pada Model Dinamis (OLS & XGBoost Time-Series), apakah fitur makronya murni memakai lag $t-1$ (forecasting murni) atau ikut memakai perubahan hari-$t$ (nowcasting)?"***
+1. **Dosen / Teman: *"Data kalian kan cuma 6 tahun (2021–2026), kok bisa memakai variabel Yield Obligasi AS 10 Tahun (`US10Y`)? Bukannya belum 10 tahun?"***
+   * **Jawaban:** *"Angka '10 Tahun' pada `US10Y` itu merujuk pada **tenor atau masa jatuh tempo instrumen surat utangnya**, Pak/Bu, bukan panjang periode data penelitian. Surat utang AS tenor 10 tahun ini diperdagangkan aktif di pasar sekunder setiap hari sehingga kuotasi *yield* hariannya berubah setiap hari kerja, dan tenor 10 tahun dipilih karena merupakan *benchmark* standar global yang paling memengaruhi pergerakan modal internasional ke Rupiah."*
+
+2. **Dosen: *"Pada Model Dinamis (OLS & XGBoost Time-Series), apakah fitur makronya murni memakai lag $t-1$ (forecasting murni) atau ikut memakai perubahan hari-$t$ (nowcasting)?"***
    * **Jawaban Jujur:** *"Pada spesifikasi Model Dinamis prediktif kami, fiturnya menggabungkan *lag* historis ($t-1, t-2$) sekaligus perubahan makro pada tanggal $t$ (`d_DXY`, `d_US10Y`, `d_Fed_Rate`), sehingga secara ketat bersifat **estimasi bersyarat / nowcasting** (memprediksi kurs hari-$t$ dengan skenario kondisi makro AS hari-$t$ diketahui). Namun dari *Feature Importance* XGBoost terbukti lebih dari **74% bobot prediksi tetap berasal dari fitur masa lalu ($t-1$ dan $t-2$)**, terutama `d_DXY_lag1` sebesar 31,8%."*
 
-2. **Dosen: *"Kenapa kesimpulan utamanya pakai Model 2 ($R^2 = 13,8\%$) dan bukan Model 1 OLS Level yang $R^2$-nya 85,8%?"***
+3. **Dosen: *"Kenapa kesimpulan utamanya pakai Model 2 ($R^2 = 13,8\%$) dan bukan Model 1 OLS Level yang $R^2$-nya 85,8%?"***
    * **Jawaban:** *"Karena dari Uji ADF seluruh data Level tidak stasioner ($p > 0,22$), sehingga $R^2 = 85,8\%$ pada OLS Level adalah regresi lancung (*spurious regression*) yang membuat tanda koefisien `Fed_Rate` dan `DXY` terbalik negatif. Sesuai kaidah ekonometrika, kesimpulan kausal wajib diambil dari Model 2 (*First Difference*) yang sudah stasioner, homoskedastis, dan seluruh tanda koefisiennya positif sesuai teori ekonomi."*
 
-3. **Dosen: *"Di tabel asumsi klasik Model 2, Durbin-Watson sudah 2,467 tapi kenapa Breusch-Godfrey masih $p = 0,0000$?"***
+4. **Dosen: *"Di tabel asumsi klasik Model 2, Durbin-Watson sudah 2,467 tapi kenapa Breusch-Godfrey masih $p = 0,0000$?"***
    * **Jawaban:** *"Transformasi *first difference* sudah menghilangkan autokorelasi positif berat akibat tren (DW naik dari `0,071` ke `2,467`), tetapi uji Breusch-Godfrey hingga lag ke-5 mendeteksi masih adanya autokorelasi sisa jangka pendek. Oleh sebab itu, seluruh pengujian hipotesis pada Model 2 kami koreksi menggunakan **standard error robust Newey-West (HAC)** agar *p-value* Uji t tetap valid dan tidak bias."*
 
-4. **Dosen: *"Angka $R^2 = 0,9876$ pada prediksi XGBoost tinggi sekali, bukannya itu cuma efek kurs kemarin?"***
+5. **Dosen: *"Angka $R^2 = 0,9876$ pada prediksi XGBoost tinggi sekali, bukannya itu cuma efek kurs kemarin?"***
    * **Jawaban:** *"Betul sekali Pak/Bu, karena itu kami sengaja menampilkan baris pembanding **Baseline Naif (Kurs Kemarin)** yang memang sudah menghasilkan $R^2 = 0,9858$ dan RMSE Rp71,41. Namun ketika diukur pada kemampuan menebak perubahan hariannya ($R^2_\Delta$), tebakan kurs kemarin bernilai ~0%, sedangkan OLS Dinamis mencapai $R^2_\Delta = 10,0\%$ (RMSE Rp67,53) dan XGBoost mencapai $R^2_\Delta = 12,4\%$ (RMSE Rp66,62), membuktikan adanya peningkatan akurasi nyata di atas *random walk*."*
 
-5. **Dosen: *"Kenapa `Fed_Rate` tidak signifikan secara harian di Model 2? Berarti kebijakan The Fed tidak memengaruhi Rupiah?"***
+6. **Dosen: *"Kenapa `Fed_Rate` tidak signifikan secara harian di Model 2? Berarti kebijakan The Fed tidak memengaruhi Rupiah?"***
    * **Jawaban:** *"Tetap memengaruhi secara tidak langsung, Pak/Bu. Suku bunga The Fed hanya berubah beberapa kali setahun saat rapat FOMC, sementara ekspektasi pasar terhadap keputusan The Fed sudah diperdagangkan setiap hari lebih dulu melalui pergerakan *yield* obligasi `US10Y` dan indeks Dolar `DXY` yang terbukti signifikan."*
 
-6. **Dosen: *"Jadi lebih bagus mana, Regresi Linear Berganda (OLS) atau XGBoost?"***
+7. **Dosen: *"Jadi lebih bagus mana, Regresi Linear Berganda (OLS) atau XGBoost?"***
    * **Jawaban:** *"Keduanya unggul di fungsi yang berbeda: **OLS** jauh lebih unggul untuk **uji hipotesis dan interpretasi ekonomi** karena menghasilkan besaran koefisien Rupiah dan *p-value*, sedangkan **XGBoost** lebih unggul untuk **akurasi prediksi pada data yang sudah stasioner** (RMSE terendah Rp66,62 dan $R^2_\Delta$ tertinggi 12,38%) tetapi tidak boleh dipakai langsung pada data tren non-stasioner karena tidak bisa ekstrapolasi."*

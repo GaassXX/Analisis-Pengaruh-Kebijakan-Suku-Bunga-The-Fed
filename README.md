@@ -35,7 +35,7 @@ Klik tombol **Open in Colab** di atas, lalu pilih menu **`Runtime` -> `Run all`*
 | **Target ($Y$)** | `USD_IDR` | Nilai Tukar Rupiah per 1 Dolar AS (Rp) | Yahoo Finance (`USDIDR=X`) |
 | **Fitur ($X_1$)** | `Fed_Rate` | Suku Bunga Acuan The Fed / *Effective Federal Funds Rate* (%) | FRED (`DFF`) |
 | **Fitur ($X_2$)** | `DXY` | Indeks Dolar AS (*US Dollar Index*) | Yahoo Finance (`DX-Y.NYB`) |
-| **Fitur ($X_3$)** | `US10Y` | *Yield* Obligasi Pemerintah AS Tenor 10 Tahun (%) | FRED (`DGS10`) |
+| **Fitur ($X_3$)** | `US10Y` | *Yield* Obligasi Pemerintah AS Tenor 10 Tahun (%) *(10 tahun = tenor surat utang acuan global yang diperdagangkan & berubah nilainya setiap hari)* | FRED (`DGS10`) |
 
 ---
 
@@ -60,6 +60,7 @@ Klik tombol **Open in Colab** di atas, lalu pilih menu **`Runtime` -> `Run all`*
 ## Struktur Repositori
 ```text
 ├── analisis_usd_idr_colab.ipynb          # Notebook interaktif siap jalan di Google Colab
+├── slide_presentasi.md                   # Skrip bicara 10 slide (dibagi 3 anggota), bedah grafik, kamus angka & Q&A
 ├── panduan.md                            # Referensi detail hasil analisis & metodologi UAS
 ├── requirements.txt                      # Daftar dependensi Python
 └── scraping_data/
