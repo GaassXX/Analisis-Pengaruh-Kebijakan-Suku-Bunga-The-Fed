@@ -1,0 +1,42 @@
+========================================================================
+RINGKASAN UJI STASIONERITAS & 4 UJI ASUMSI KLASIK REGRESI LINEAR BERGANDA
+========================================================================
+
+1. UJI STASIONERITAS (Augmented Dickey-Fuller / ADF)
+Variabel  ADF_Stat_Level  p_value_Level    Status_Level  ADF_Stat_Diff  p_value_Diff Status_Diff
+ USD_IDR           0.035         0.9613 Tidak Stasioner        -34.697           0.0   Stasioner
+Fed_Rate          -1.780         0.3904 Tidak Stasioner        -39.517           0.0   Stasioner
+     DXY          -2.159         0.2214 Tidak Stasioner        -13.672           0.0   Stasioner
+   US10Y          -1.844         0.3586 Tidak Stasioner        -29.716           0.0   Stasioner
+-> Interpretasi: Pada data Level, seluruh variabel memiliki p-value > 0.05
+   (Tidak Stasioner / memiliki akar unit I(1)). Setelah ditransformasi ke
+   First Difference (Δ / perubahan harian), seluruh variabel menjadi Stasioner
+   (p-value < 0.05).
+
+2. UJI MULTIKOLINEARITAS (Variance Inflation Factor / VIF)
+Variabel  VIF_Level  VIF_FirstDiff   Kesimpulan
+Fed_Rate      4.514          1.003 Lolos (< 10)
+     DXY      1.888          1.150 Lolos (< 10)
+   US10Y      4.778          1.147 Lolos (< 10)
+-> Interpretasi: Seluruh variabel memiliki nilai VIF < 5 (jauh di bawah batas
+   kritis 10), sehingga model bebas dari multikolinearitas berat. Namun pada
+   data Level, korelasi Fed_Rate dan US10Y cukup kuat (0.88) sehingga perlu
+   kehati-hatian dalam membaca tanda koefisien parsial pada data non-stasioner.
+
+3. UJI NORMALITAS, HETEROSKEDASTISITAS & AUTOKORELASI
+               Model  JB_Stat  JB_pvalue  Skewness  Kurtosis  BP_LM_Stat  BP_pvalue  Durbin_Watson  BG_LM_pvalue
+           OLS_Level    7.216     0.0271    -0.002     3.334     171.538     0.0000          0.071           0.0
+OLS_First_Difference 1484.569     0.0000    -0.027     7.797       5.087     0.1656          2.467           0.0
+-> Interpretasi:
+   a) Normalitas (Jarque-Bera): Pada data finansial harian berfrekuensi tinggi
+      (N = 1550 observasi), ekor distribusi sedikit meruncing (leptokurtik)
+      sehingga p-value JB < 0.05. Berdasarkan Central Limit Theorem (Dalil
+      Limit Pusat, N >> 30), estimator OLS tetap konsisten dan asimtotik normal.
+   b) Heteroskedastisitas (Breusch-Pagan): Apabila p-value < 0.05 terdapat
+      varians residual tidak konstan; diatasi menggunakan Robust Standard Error
+      Newey-West (HAC).
+   c) Autokorelasi (Durbin-Watson):
+      - Pada OLS Level, DW = 0.071 (jauh di bawah 2.0)
+        yang membuktikan autokorelasi positif kuat akibat data level tidak stasioner.
+      - Pada OLS First Difference (Δ), DW = 2.467
+        (mendekati 2.0), membuktikan masalah autokorelasi teratasi!

@@ -1,0 +1,4 @@
+Variabel,VIF_Level,VIF_FirstDiff,Kesimpulan
+Fed_Rate,4.514,1.003,Lolos (< 10)
+DXY,1.888,1.15,Lolos (< 10)
+US10Y,4.778,1.147,Lolos (< 10)

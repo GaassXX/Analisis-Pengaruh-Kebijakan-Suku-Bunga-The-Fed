@@ -1,0 +1,5 @@
+,RMSE_Rp,MAE_Rp,MAPE_%,R2
+OLS (Statis - Level),1105.0029,1024.1713,5.8189,-2.4023
+XGBoost (Statis - Level),1673.2361,1524.5746,8.6394,-6.8011
+OLS (Time-Series Δ + Lag),67.531,45.0489,0.2569,0.9873
+XGBoost (Time-Series Δ + Lag),66.6168,44.0483,0.251,0.9876

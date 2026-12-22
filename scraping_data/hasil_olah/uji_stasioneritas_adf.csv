@@ -1,0 +1,5 @@
+Variabel,ADF_Stat_Level,p_value_Level,Status_Level,ADF_Stat_Diff,p_value_Diff,Status_Diff
+USD_IDR,0.035,0.9613,Tidak Stasioner,-34.697,0.0,Stasioner
+Fed_Rate,-1.78,0.3904,Tidak Stasioner,-39.517,0.0,Stasioner
+DXY,-2.159,0.2214,Tidak Stasioner,-13.672,0.0,Stasioner
+US10Y,-1.844,0.3586,Tidak Stasioner,-29.716,0.0,Stasioner
