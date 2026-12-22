@@ -21,19 +21,20 @@
 
 ## Struktur 10 Slide Presentasi UAS & Cara Menjelaskannya
 
-### Slide 1 — Judul & Tujuan Penelitian
-* **Poin Slide:**
-  1. Menguji pengaruh simultan (Uji F) dan parsial (Uji t) dari Suku Bunga The Fed (`Fed_Rate`), Indeks Dolar AS (`DXY`), dan Yield Obligasi AS 10 Tahun (`US10Y`) terhadap kurs `USD/IDR` (2021–2026).
-  2. Membandingkan akurasi prediksi pendekatan parametrik (**Regresi Linear Berganda / OLS**) vs *machine learning* non-parametrik (**XGBoost Regressor**).
-* **Cara Ngomong:** *"Penelitian ini menggabungkan dua sudut pandang: **statistik inferensial (OLS)** untuk menguji hipotesis pengaruh variabel moneter AS terhadap Rupiah, dan **machine learning (XGBoost)** untuk menguji seberapa akurat kurs Rupiah dapat diprediksi pada periode 2025–2026."*
+### Slide 1 — Judul, Bidang Profesi & Tujuan Penelitian
+* **Bidang Profesi & Alasan Ketertarikan:** *Financial Data Analyst* / *Treasury & FX Risk Analyst* — kami tertarik karena fluktuasi `USD/IDR` berdampak langsung pada biaya impor, harga infrastruktur teknologi (*cloud/hardware*), dan risiko bisnis, sehingga membutuhkan perpaduan uji statistik (OLS) dan prediksi komputasi (XGBoost).
+* **Poin Tujuan Penelitian:**
+  1. Menguji pengaruh simultan (Uji F) dan parsial (Uji t) dari Suku Bunga The Fed (`Fed_Rate`), Indeks Dolar AS (`DXY`), dan Yield Obligasi AS 10 Tahun (`US10Y`) terhadap perubahan nilai tukar `USD/IDR` (2021–2026).
+  2. Membandingkan akurasi prediksi pendekatan parametrik (**Regresi Linear Berganda / OLS**) vs *machine learning* non-parametrik (**XGBoost Regressor**) dengan tolok ukur objektif (*Baseline Kurs Kemarin*).
+* **Cara Ngomong:** *"Penelitian ini berangkat dari peran profesi Financial Data Analyst & Risk Analyst dalam memantau risiko kurs. Kami menggabungkan **statistik inferensial (OLS)** pada data stasioner untuk menguji hipotesis pengaruh variabel moneter AS terhadap Rupiah, serta **machine learning (XGBoost)** untuk menguji seberapa jauh indikator makro AS mampu meningkatkan akurasi prediksi dibanding sekadar menggunakan kurs hari sebelumnya."*
 
 ---
 
-### Slide 2 — Data & Pembersihan Data (*Data Preprocessing*)
+### Slide 2 — Lingkup, Kriteria & Pembersihan Data (*Data Preprocessing*)
+* **Lingkup & Kriteria Data:** Data sekunder deret waktu harian 6 tahun (**4 Januari 2021 – 18 Desember 2026**, **$N = 1.550$ hari kerja**) yang mencakup satu siklus moneter penuh dari era bunga 0% pasca-pandemi hingga dinamika 2025–2026.
 * **Sumber Data Resmi** (`scraping_data/scrape_clean.py`):
   * **FRED (Federal Reserve Economic Data):** `DFF` (`Fed_Rate`) dan `DGS10` (`US10Y`).
   * **Yahoo Finance:** `DX-Y.NYB` (`DXY`) dan `USDIDR=X` (`USD_IDR`).
-* **Periode:** 4 Januari 2021 – 18 Desember 2026 (**$N = 1.550$ hari kerja**).
 * **Tahap *Cleaning* Penting:**
   1. *Forward-fill* untuk menyamakan hari libur pasar AS & Indonesia.
   2. Pembersihan **18 titik *bad tick/glitch* kuotasi harian** Yahoo Finance (>1,7% lonjakan sesaat menyimpang dari median lokal 31 hari) menggunakan interpolasi linear.
@@ -55,36 +56,36 @@
 
 ---
 
-### Slide 4 — Analisis Korelasi Pearson (Jangka Panjang vs Harian)
+### Slide 4 — Analisis Korelasi Pearson (Deskriptif Level vs Perubahan Harian Stasioner)
 *(Tampilkan grafik `02_heatmap_korelasi.png`)*
-* **Pada Data Level (Tren Jangka Panjang):** `USD_IDR` berkorelasi positif paling kuat dengan **`US10Y` ($r = +0.82$)**, diikuti `Fed_Rate` ($r = +0.57$) dan `DXY` ($r = +0.30$).
-* **Pada Data Perubahan Harian ($\Delta$, Sesi AS $t-1 \to$ Rupiah $t$):** Pergerakan harian Rupiah paling sensitif terhadap lonjakan **`DXY` semalam ($r = +0.37$)** dan **`US10Y` semalam ($r = +0.18$)**, sedangkan `Fed_Rate` harian korelasinya kecil ($r = +0.04$) karena suku bunga The Fed hanya berubah saat rapat FOMC (~8 kali setahun).
+* **Korelasi Data Level (Gambaran Tren Historis — Perlu Diwaspadai Non-Stasioner):** Secara deskriptif tampak `USD_IDR` bergerak searah dengan `US10Y` ($r = +0.82$), `Fed_Rate` ($r = +0.57$), dan `DXY` ($r = +0.30$), namun korelasi pada data level yang sama-sama memiliki tren naik tidak boleh langsung disimpulkan sebagai kausalitas sebelum diuji stasioneritasnya.
+* **Korelasi Data Perubahan Harian ($\Delta$, Sesi AS $t-1 \to$ Rupiah $t$ — Stasioner & Valid):** Pergerakan harian Rupiah paling kuat berkorelasi positif dengan perubahan **`DXY` semalam ($r = +0.37$)** dan **`US10Y` semalam ($r = +0.18$)**, sedangkan `Fed_Rate` harian korelasinya kecil ($r = +0.04$) karena bunga acuan The Fed hanya berubah saat rapat FOMC (~8 kali setahun).
 
 ---
 
 ### Slide 5 — Uji Stasioneritas (ADF) & 4 Uji Asumsi Klasik OLS
 *(Tampilkan grafik `05_diagnostik_asumsi_klasik.png` & data dari `scraping_data/hasil_olah/uji_asumsi_klasik.txt`)*
 
-| Uji Statistik | Hasil pada OLS Level | Hasil pada OLS First Difference ($\Delta$) | Kesimpulan & Solusi |
+| Uji Statistik | Model 1: OLS Level *(Diagnostik)* | **Model 2: OLS First Difference ($\Delta$) *(Model Utama)*** | Kesimpulan & Penanganan |
 | :--- | :--- | :--- | :--- |
-| **1. Stasioneritas (ADF)** | $p > 0.22$ (Tidak Stasioner) | **$p = 0.0000$ (Semua Stasioner)** | Transformasi $\Delta$ menghilangkan akar unit (*spurious regression*). |
+| **1. Stasioneritas (ADF)** | $p > 0.22$ (Tidak Stasioner) | **$p = 0.0000$ (Semua Stasioner)** | Model 1 gugur sebagai dasar inferensi; **Model 2 sah dipakai**. |
 | **2. Multikolinearitas (VIF)** | VIF `1.89` – `4.78` (< 10) | **VIF `1.00` – `1.15` (< 10)** | **Lolos**, bebas multikolinearitas. |
-| **3. Heteroskedastisitas (Breusch-Pagan)** | $p = 0.0000$ (Ada Hetero) | **$p = 0.1656$ (> 0.05, Homoskedastis)** | **Lolos** di model $\Delta$ + diperkuat *Robust Standard Error* **HAC**. |
-| **4. Autokorelasi (Durbin-Watson)** | $\text{DW} = 0.071$ (Autokorelasi Berat) | **$\text{DW} = 2.467$ (Mendekati 2.0)** | Autokorelasi tren teratasi lewat *differencing* & koreksi **Newey-West HAC**. |
-| **5. Normalitas (Jarque-Bera)** | Kurtosis `3.33` ($p = 0.027$) | Kurtosis `7.80` (Ekor gemuk khas finansial) | Berdasarkan *Central Limit Theorem* ($N = 1.550 \gg 30$), estimator OLS tetap valid & konsisten. |
+| **3. Heteroskedastisitas (Breusch-Pagan)** | $p = 0.0000$ (Ada Hetero) | **$p = 0.1656$ (> 0.05, Homoskedastis)** | **Lolos** homoskedastisitas pada Model 2. |
+| **4. Autokorelasi (DW & Breusch-Godfrey)** | $\text{DW} = 0.071$, BG $p = 0.0000$ | **$\text{DW} = 2.467$, namun BG $p = 0.0000$** | Autokorelasi positif tren hilang, namun **autokorelasi sisa ditangani dengan HAC (Newey-West)**. |
+| **5. Normalitas (Jarque-Bera)** | Kurtosis `3.33` ($p = 0.027$) | Kurtosis `7.80` (Ekor gemuk khas finansial) | Berdasarkan *Central Limit Theorem* ($N = 1.548 \gg 30$), estimator OLS tetap konsisten & asimtotik normal. |
 
 ---
 
-### Slide 6 — Hasil Uji Hipotesis Regresi Linear Berganda (OLS)
-*(Sumber: `scraping_data/hasil_olah/ringkasan_uji_hipotesis.csv` — fokus utama pada **Model Stasioner First Difference + HAC**)*
+### Slide 6 — Hasil Uji Hipotesis Regresi Linear Berganda (Dasar Kesimpulan: Model 2 First Difference + HAC)
+*(Sumber: `scraping_data/hasil_olah/ringkasan_uji_hipotesis.csv` — **Model 2 ditetapkan sebagai satu-satunya dasar kesimpulan uji hipotesis**, sedangkan OLS Level hanya pembanding diagnostik non-stasioner)*
 
 $$\Delta \text{USD\_IDR}_t = 2.05 + 30.10\,\Delta\text{Fed\_Rate}_{t-1} + 56.70\,\Delta\text{DXY}_{t-1} + 71.91\,\Delta\text{US10Y}_{t-1}$$
 
-* **Uji F (Simultan):** *p-value* = **`0.0000` (< 0.05)** $\rightarrow$ Ketiga variabel makro AS secara bersama-sama berpengaruh signifikan terhadap perubahan kurs Rupiah ($R^2$ perubahan harian = `13,80%`; sedangkan pada persamaan *Level* jangka panjang $R^2 = 85,77\%$).
-* **Uji t / z-stat (Parsial dengan Robust HAC):**
-  1. **`DXY` ($\beta = +56,70$, $p = 0.0000$ — Signifikan):** Setiap Indeks Dolar AS menguat **1 poin** di sesi New York, kurs Rupiah keesokan harinya melemah rata-rata **Rp56,70**.
-  2. **`US10Y` ($\beta = +71,91$, $p = 0.0249$ — Signifikan):** Setiap *yield* obligasi AS 10 tahun naik **1 poin persentase (100 bps)**, kurs Rupiah melemah tambahan **Rp71,91** (di jangka panjang *Level*, `US10Y` juga paling dominan dengan $z = 21,56$).
-  3. **`Fed_Rate` ($\beta = +30,10$, $p = 0.5386$ — Tidak Signifikan secara harian):** Bertanda positif sesuai teori, namun tidak signifikan secara harian karena pasar keuangan sudah mengantisipasi (*priced-in*) ekspektasi bunga The Fed lebih dulu melalui pergerakan `US10Y` dan `DXY`.
+* **Uji F (Simultan):** *p-value* = **`0.0000` (< 0.05)** $\rightarrow$ Ketiga variabel makro AS secara bersama-sama berpengaruh signifikan terhadap perubahan harian kurs Rupiah dengan **$R^2 = 0,1380$ (13,80%)** *(catatan: untuk data perubahan kurs valas harian yang stasioner, $R^2$ 13,8% tergolong kuat dan bebas dari inflasi $R^2$ semu)*.
+* **Uji t / z-stat (Parsial dengan Standard Error Robust HAC):**
+  1. **`DXY` ($\beta = +56,70$, $z = 11,87$, $p = 0.0000$ — Signifikan):** Variabel paling dominan; setiap Indeks Dolar AS menguat **1 poin** di sesi New York, kurs Rupiah keesokan harinya melemah rata-rata **Rp56,70**.
+  2. **`US10Y` ($\beta = +71,91$, $z = 2,24$, $p = 0.0249$ — Signifikan):** Setiap *yield* obligasi AS 10 tahun naik **1 poin persentase (100 bps)**, kurs Rupiah melemah sebesar **Rp71,91**.
+  3. **`Fed_Rate` ($\beta = +30,10$, $z = 0,62$, $p = 0.5386$ — Tidak Signifikan secara langsung):** Bertanda positif sesuai teori ekonomi, namun tidak berpengaruh langsung secara harian karena perubahan suku bunga The Fed sudah diantisipasi (*priced-in*) lebih dulu oleh pasar melalui kenaikan `US10Y` dan `DXY`.
 
 ---
 
@@ -97,42 +98,51 @@ $$\Delta \text{USD\_IDR}_t = 2.05 + 30.10\,\Delta\text{Fed\_Rate}_{t-1} + 56.70\
 
 ---
 
-### Slide 8 — Hasil Perbaikan Model Time-Series: OLS vs XGBoost
+### Slide 8 — Komparasi Prediksi Time-Series vs *Baseline Kurs Kemarin* (OLS vs XGBoost)
 *(Tampilkan Panel B dari grafik `03_prediksi_vs_aktual.png` dan tabel `scraping_data/hasil_olah/perbandingan_model.csv`)*
 
-Dengan memodelkan perubahan stasioner ($\Delta Y_t$) + fitur *lag* historis lalu merekonstruksi kurs ($\hat{Y}_t = Y_{t-1} + \widehat{\Delta Y}_t$):
+Untuk menguji apakah akurasi model benar-benar berasal dari fitur makro AS (dan bukan sekadar "nebeng" angka kurs kemarin), kami menyertakan **`Baseline Naif (Kurs Kemarin)`** ($\hat{Y}_t = Y_{t-1}$, alias menebak perubahan $\widehat{\Delta Y}_t = 0$):
 
-| Model & Pendekatan | RMSE (Rp) | MAE (Rp) | MAPE (%) | $R^2$ (Data Test) |
-| :--- | :---: | :---: | :---: | :---: |
-| OLS *(Statis - Level)* | 1.105,00 | 1.024,17 | 5,82% | -2,4023 |
-| XGBoost *(Statis - Level)* | 1.673,24 | 1.524,57 | 8,64% | -6,8011 |
-| **OLS *(Time-Series $\Delta$ + Lag)*** | **67,53** | **45,05** | **0,26%** | **0,9873** |
-| **XGBoost *(Time-Series $\Delta$ + Lag)*** | **66,62** | **44,05** | **0,25%** | **0,9876** |
+| Model & Pendekatan | RMSE (Rp) | MAE (Rp) | MAPE (%) | $R^2$ (Level) | $R^2_\Delta$ (Perubahan Harian) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| OLS *(Statis - Level)* | 1.105,00 | 1.024,17 | 5,82% | -2,4023 | - |
+| XGBoost *(Statis - Level)* | 1.673,24 | 1.524,57 | 8,64% | -6,8011 | - |
+| *Baseline Naif (Kurs Kemarin)* | *71,41* | *47,45* | *0,27%* | *0,9858* | *-0,0070 (~0%)* |
+| **OLS *(Time-Series $\Delta$ + Lag)*** | **67,53** | **45,05** | **0,26%** | **0,9873** | **0,0996 (10,0%)** |
+| **XGBoost *(Time-Series $\Delta$ + Lag)*** | **66,62** | **44,05** | **0,25%** | **0,9876** | **0,1238 (12,4%)** |
 
-* **Kesimpulan Komparasi:** Setelah data dibuat stasioner dengan *first difference* dan fitur *lag*, kesalahan tebakan turun drastis dari ~Rp1.500 menjadi hanya **~Rp44 per Dolar (meleset 0,25%)**, dan **XGBoost mengungguli OLS** pada seluruh metrik evaluasi!
+* **Cara Menjelaskan dengan Jujur & Tajam di Depan Dosen:**
+  1. Secara jujur kami tunjukkan bahwa tingginya $R^2 \approx 0,987$ pada level kurs sebagian besar memang berasal dari sifat *random walk* kurs kemarin (*Baseline Kurs Kemarin* saja sudah menghasilkan **$R^2 = 0,9858$**, **MAPE 0,27%**, dan **RMSE Rp71,41**).
+  2. Namun ketika diadu langsung melawan *Baseline Kurs Kemarin* menggunakan metrik **$R^2_\Delta$ (kemampuan menebak perubahan harian $\Delta \text{USD/IDR}_t$)**, *Baseline Kurs Kemarin* bernilai **~0%**, sedangkan **OLS Dinamis mampu menjelaskan 10,0% variasi perubahan harian (RMSE turun ke Rp67,53)** dan **XGBoost Dinamis menjadi yang terbaik dengan menjelaskan 12,4% variasi perubahan harian (RMSE turun ke Rp66,62, pengurangan error ~6,7% dibanding tebakan kurs kemarin)**.
 
 ---
 
 ### Slide 9 — Feature Importance XGBoost
 *(Tampilkan grafik `04_feature_importance.png`)*
 * Urutan variabel terpenting menurut XGBoost (*Time-Series*):
-  1. **`d_DXY_lag1` (`31,79%`):** Perubahan Indeks Dolar AS sesi pasar AS sebelumnya — **konsisten 100% dengan hasil Uji t OLS**!
-  2. **`d_USD_IDR_lag1` (`14,79%`):** Momentum perubahan kurs Rupiah hari sebelumnya.
+  1. **`d_DXY_lag1` (`31,79%`):** Perubahan Indeks Dolar AS sesi pasar AS sebelumnya — **konsisten 100% dengan hasil Uji t pada Model 2 OLS First Difference**!
+  2. **`d_USD_IDR_lag1` (`14,79%`):** Momentum koreksi perubahan kurs Rupiah hari sebelumnya.
   3. **`Fed_Rate_lag1` (`9,91%`) & `d_US10Y_lag1` (`9,69%`):** Rezim tingkat suku bunga The Fed dan perubahan *yield* obligasi AS 10 tahun.
 
 ---
 
-### Slide 10 — Kesimpulan Akhir
-1. **Pengaruh Makro AS (OLS):** Secara jangka panjang tren kurs Rupiah paling erat bergerak bersama *Yield* Obligasi AS 10 Tahun (`US10Y`, $r = 0.82$), sedangkan pada fluktuasi harian yang stasioner, penguatan **`DXY` (+Rp56,70/poin)** dan kenaikan **`US10Y` (+Rp71,91/%)** berpengaruh positif dan signifikan melemahkan Rupiah.
-2. **Perbandingan Metode (OLS vs XGBoost):** Pada data *level* non-stasioner yang menembus rekor baru, XGBoost gagal melakukan ekstrapolasi ($R^2 < 0$). Namun setelah ditransformasi menjadi deret waktu stasioner ($\Delta + \text{Lag}$), **XGBoost menjadi model terbaik** dengan **MAPE 0,25%**, **RMSE Rp66,62**, dan **$R^2 = 0.9876$**, sedikit lebih unggul dibanding OLS (**MAPE 0,26%**, **$R^2 = 0.9873$**).
+### Slide 10 — Kesimpulan Akhir (Berbasis Model 2 First Difference & Benchmark Kurs Kemarin)
+1. **Kesimpulan Uji Pengaruh (Berdasarkan Model 2 — OLS *First Difference* + HAC):**
+   * Secara simultan (Uji F $p < 0.001$), perubahan indikator makro AS berpengaruh signifikan terhadap perubahan harian nilai tukar `USD/IDR` ($R^2 = 13,80\%$).
+   * Secara parsial, penguatan **Indeks Dolar AS / `DXY` (+Rp56,70/poin, $p < 0.001$)** dan kenaikan **Yield Obligasi AS 10 Tahun / `US10Y` (+Rp71,91/%, $p = 0.0249$)** berpengaruh positif dan signifikan melemahkan Rupiah, sedangkan perubahan harian **`Fed_Rate` ($p = 0.5386$)** tidak berpengaruh langsung karena telah diantisipasi pasar lewat `US10Y` dan `DXY`.
+2. **Kesimpulan Perbandingan Metode Prediksi (OLS vs XGBoost terhadap *Baseline Kurs Kemarin*):**
+   * Tanpa transformasi stasioner, XGBoost gagal melakukan ekstrapolasi pada tren level kurs baru ($R^2 < 0$).
+   * Pada kerangka *time-series* stasioner ($\Delta + \text{Lag}$), meskipun angka $R^2$ level (~`0,987`) didominasi oleh komponen kurs kemarin (*Baseline* $R^2 = 0,9858$, RMSE Rp71,41), informasi makro AS terbukti memberikan nilai tambah nyata: **XGBoost menjadi model paling akurat** (**RMSE Rp66,62**, **MAPE 0,25%**, **$R^2_\Delta = 12,38\%$**), mengungguli **OLS** (**RMSE Rp67,53**, **MAPE 0,26%**, **$R^2_\Delta = 9,96\%$**) maupun tebakan naif *kurs kemarin*.
 
 ---
 
 ## Contekan Tanya-Jawab Dosen (Q&A Cheat-Sheet)
 
-* **Tanya 1: *"Kenapa di regresi OLS Level tadi koefisien Fed Rate dan DXY malah negatif, padahal korelasinya positif?"***
-  * **Jawab:** *"Karena pada data Level, keempat variabel tidak stasioner (terbukti dari Uji ADF $p > 0.05$ dan Durbin-Watson `0.071`), ditambah korelasi `Fed_Rate` dan `US10Y` sangat tinggi (`0.88`) serta adanya penurunan bunga The Fed di 2025–2026 saat Rupiah tetap melemah. Itu gejala regresi lancung (*spurious regression*). Begitu kami stasionerkan menggunakan *First Difference* dan disesuaikan zona waktu pasar AS ($t-1$), seluruh tanda koefisien menjadi **positif** sesuai teori ekonomi, bebas heteroskedastisitas ($p = 0.1656$), dan bebas multikolinearitas ($\text{VIF} \approx 1.1$)."*
-* **Tanya 2: *"Kenapa pakai dua metode sekaligus (OLS dan XGBoost)? Apa bedanya?"***
-  * **Jawab:** *"Keduanya saling melengkapi, Pak/Bu. **OLS** unggul untuk **uji hipotesis & interpretasi kausalitas** (kita tahu persis berapa Rupiah kurs berubah per 1 poin DXY beserta *p-value*-nya), sedangkan **XGBoost** unggul untuk **akurasi prediksi non-linear** setelah data distasionerkan, plus memberikan *Feature Importance* yang ternyata memvalidasi temuan OLS bahwa `DXY` sesi semalam adalah penggerak harian nomor satu."*
-* **Tanya 3: *"Kenapa Fed Rate tidak signifikan di model harian, berarti kebijakan The Fed tidak berpengaruh ke Rupiah?"***
-  * **Jawab:** *"Tetap berpengaruh secara tidak langsung, Pak/Bu. Suku bunga acuan The Fed hanya diubah beberapa kali dalam setahun saat rapat FOMC, sedangkan pelaku pasar obligasi dan valas bereaksi setiap hari mendahului rapat FOMC. Ekspektasi kebijakan The Fed tersebut langsung tercermin pada pergerakan harian `US10Y` (korelasi `0.88` dengan `Fed_Rate`) dan `DXY`, sehingga efek hariannya diserap oleh `US10Y` dan `DXY`."*
+* **Tanya 1: *"Kenapa dasar kesimpulannya pakai Model 2 (First Difference) yang $R^2$-nya 13,8%, bukan OLS Level yang $R^2$-nya 85,8%?"***
+  * **Jawab:** *"Karena dari Uji Stasioneritas ADF, seluruh data Level tidak stasioner ($p > 0.22$) sehingga angka $R^2 = 85,8\%$ pada OLS Level adalah regresi lancung (*spurious regression*) — terbukti tanda koefisien `Fed_Rate` dan `DXY`-nya terbalik negatif serta melanggar asumsi homoskedastisitas dan autokorelasi ($\text{DW} = 0.071$). Secara kaidah ekonometrika, inferensi hipotesis wajib memakai data stasioner yaitu **Model 2 (First Difference)**, di mana tanda seluruh koefisien positif sesuai teori ekonomi dan untuk data return/perubahan kurs harian, $R^2 = 13,8\%$ itu nyata dan valid."*
+* **Tanya 2: *"Di Model First Difference, Durbin-Watson-nya 2,467 tapi Breusch-Godfrey p-value = 0,0000. Berarti masih ada autokorelasi dong?"***
+  * **Jawab:** *"Betul Pak/Bu. Transformasi *first difference* sudah menghilangkan autokorelasi positif berat akibat tren non-stasioner (DW naik dari `0,071` ke `2,467`), namun uji Breusch-Godfrey hingga lag ke-5 menunjukkan masih ada autokorelasi sisa (*mean-reversion* jangka pendek). Oleh karena itu, pada Model 2 kami tidak memakai *standard error* OLS biasa, melainkan menangani autokorelasi sisa tersebut dengan **Newey-West Robust Standard Error (HAC)** sehingga *z-stat* dan *p-value* tetap valid."*
+* **Tanya 3: *"Itu $R^2$ prediksi 0,9876 tinggi banget, bukannya cuma karena nebeng angka kurs kemarin?"***
+  * **Jawab:** *"Tepat sekali Pak/Bu, itu sebabnya kami sengaja menampilkan baris pembanding **Baseline Naif (Kurs Kemarin)** di tabel evaluasi. Tebakan 'kurs hari ini = kurs kemarin' memang sudah menghasilkan $R^2 = 0,9858$ dan RMSE Rp71,41. Namun kalau kita ukur murni kemampuan menebak perubahan hariannya ($R^2_\Delta$), tebakan kurs kemarin nilainya 0%, sedangkan OLS mampu mencapai $R^2_\Delta = 10,0\%$ (RMSE turun ke Rp67,53) dan XGBoost mencapai $R^2_\Delta = 12,4\%$ (RMSE turun ke Rp66,62). Jadi model kami benar-benar mengalahkan *random walk*."*
+* **Tanya 4: *"Kenapa Fed Rate tidak signifikan di Model 2, berarti kebijakan The Fed tidak berpengaruh ke Rupiah?"***
+  * **Jawab:** *"Tidak berpengaruh secara langsung pada fluktuasi harian, namun berpengaruh secara tidak langsung lewat ekspektasi pasar. Suku bunga The Fed hanya berubah saat rapat FOMC beberapa kali setahun, sedangkan ekspektasi kenaikannya sudah diperdagangkan setiap hari oleh pasar obligasi dan valas lewat lonjakan `US10Y` dan `DXY`."*

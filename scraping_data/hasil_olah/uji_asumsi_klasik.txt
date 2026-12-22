@@ -35,8 +35,13 @@ OLS_First_Difference 1484.569     0.0000    -0.027     7.797       5.087     0.1
    b) Heteroskedastisitas (Breusch-Pagan): Apabila p-value < 0.05 terdapat
       varians residual tidak konstan; diatasi menggunakan Robust Standard Error
       Newey-West (HAC).
-   c) Autokorelasi (Durbin-Watson):
+   c) Autokorelasi (Durbin-Watson & Breusch-Godfrey):
       - Pada OLS Level, DW = 0.071 (jauh di bawah 2.0)
         yang membuktikan autokorelasi positif kuat akibat data level tidak stasioner.
       - Pada OLS First Difference (Δ), DW = 2.467
-        (mendekati 2.0), membuktikan masalah autokorelasi teratasi!
+        (autokorelasi positif akibat tren hilang), namun uji Breusch-Godfrey masih
+        memiliki p-value < 0.05; oleh karena itu autokorelasi sisa ditangani dengan
+        standard error robust Newey-West (HAC).
+      - KESIMPULAN MODEL UTAMA: Model First Difference + HAC (Model 2) dijadikan
+        dasar kesimpulan uji hipotesis karena sudah stasioner, bebas multikolinearitas,
+        homoskedastis, dan autokorelasi sisanya telah dikoreksi dengan HAC.

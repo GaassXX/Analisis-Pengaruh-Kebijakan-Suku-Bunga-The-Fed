@@ -1,9 +1,9 @@
-Model,Variabel,Koefisien,Std_Err_HAC,z_stat,p_value,Signifikan_5%,R2_Model,F_pvalue
-OLS_Level_HAC,const,20303.1851,761.3803,26.666,0.0,Ya (p < 0.05),0.8577,0.0
-OLS_Level_HAC,Fed_Rate,-330.489,46.437,-7.117,0.0,Ya (p < 0.05),0.8577,0.0
-OLS_Level_HAC,DXY,-90.068,8.2916,-10.863,0.0,Ya (p < 0.05),0.8577,0.0
-OLS_Level_HAC,US10Y,1561.9369,72.4522,21.558,0.0,Ya (p < 0.05),0.8577,0.0
-OLS_FirstDiff_HAC,const,2.0451,1.2523,1.633,0.1024,Tidak (p >= 0.05),0.138,0.0
-OLS_FirstDiff_HAC,Fed_Rate,30.1043,48.9525,0.615,0.5386,Tidak (p >= 0.05),0.138,0.0
-OLS_FirstDiff_HAC,DXY,56.6955,4.777,11.868,0.0,Ya (p < 0.05),0.138,0.0
-OLS_FirstDiff_HAC,US10Y,71.91,32.0651,2.243,0.0249,Ya (p < 0.05),0.138,0.0
+Model,Peran_Model,Variabel,Koefisien,Std_Err_HAC,z_stat,p_value,Signifikan_5%,R2_Model,F_pvalue
+Model_2_FirstDiff_HAC,Dasar Kesimpulan Utama (Stasioner),const,2.0451,1.2523,1.633,0.1024,Tidak (p >= 0.05),0.138,0.0
+Model_2_FirstDiff_HAC,Dasar Kesimpulan Utama (Stasioner),Fed_Rate,30.1043,48.9525,0.615,0.5386,Tidak (p >= 0.05),0.138,0.0
+Model_2_FirstDiff_HAC,Dasar Kesimpulan Utama (Stasioner),DXY,56.6955,4.777,11.868,0.0,Ya (p < 0.05),0.138,0.0
+Model_2_FirstDiff_HAC,Dasar Kesimpulan Utama (Stasioner),US10Y,71.91,32.0651,2.243,0.0249,Ya (p < 0.05),0.138,0.0
+Model_1_Level_HAC,Pembanding Diagnostik (Non-Stasioner),const,20303.1851,761.3803,26.666,0.0,Ya (p < 0.05),0.8577,0.0
+Model_1_Level_HAC,Pembanding Diagnostik (Non-Stasioner),Fed_Rate,-330.489,46.437,-7.117,0.0,Ya (p < 0.05),0.8577,0.0
+Model_1_Level_HAC,Pembanding Diagnostik (Non-Stasioner),DXY,-90.068,8.2916,-10.863,0.0,Ya (p < 0.05),0.8577,0.0
+Model_1_Level_HAC,Pembanding Diagnostik (Non-Stasioner),US10Y,1561.9369,72.4522,21.558,0.0,Ya (p < 0.05),0.8577,0.0

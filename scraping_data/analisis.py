@@ -58,22 +58,7 @@ desc.round(3).to_csv(f"{OUT}/00_statistik_deskriptif.csv")
 print("=== 1. STATISTIK DESKRIPTIF ===")
 print(desc.round(2), "\n")
 
-# Grafik 01a: Tren USD/IDR vs Fed Funds Rate (kompatibel dengan versi awal, sudah bersih)
-fig, ax1 = plt.subplots(figsize=(11, 5))
-ax1.plot(df.index, df[TARGET], color="tab:blue", linewidth=1.4, label="USD/IDR")
-ax1.set_ylabel("USD/IDR (Rp)", color="tab:blue", fontweight="bold")
-ax1.tick_params(axis="y", labelcolor="tab:blue")
-ax2 = ax1.twinx()
-ax2.plot(df.index, df["Fed_Rate"], color="tab:red", linewidth=1.6, label="Fed Funds Rate")
-ax2.set_ylabel("Fed Funds Rate (%)", color="tab:red", fontweight="bold")
-ax2.tick_params(axis="y", labelcolor="tab:red")
-ax2.grid(False)
-plt.title("Tren Nilai Tukar USD/IDR dan Fed Funds Rate (2021–2026)", fontweight="bold")
-fig.tight_layout()
-plt.savefig(f"{OUT}/01_tren.png", dpi=160)
-plt.close()
-
-# Grafik 01b: Panel Tren Keempat Variabel + Garis Batas Train/Test
+# Grafik 01: Panel Tren Keempat Variabel + Garis Batas Train/Test
 fig, axes = plt.subplots(2, 2, figsize=(13, 7.5), sharex=True)
 meta_plot = [
     ("USD_IDR", "Nilai Tukar USD/IDR (Rp)", "tab:blue"),
@@ -218,11 +203,16 @@ RINGKASAN UJI STASIONERITAS & 4 UJI ASUMSI KLASIK REGRESI LINEAR BERGANDA
    b) Heteroskedastisitas (Breusch-Pagan): Apabila p-value < 0.05 terdapat
       varians residual tidak konstan; diatasi menggunakan Robust Standard Error
       Newey-West (HAC).
-   c) Autokorelasi (Durbin-Watson):
+   c) Autokorelasi (Durbin-Watson & Breusch-Godfrey):
       - Pada OLS Level, DW = {durbin_watson(ols_lvl.resid):.3f} (jauh di bawah 2.0)
         yang membuktikan autokorelasi positif kuat akibat data level tidak stasioner.
       - Pada OLS First Difference (Δ), DW = {durbin_watson(ols_dif.resid):.3f}
-        (mendekati 2.0), membuktikan masalah autokorelasi teratasi!
+        (autokorelasi positif akibat tren hilang), namun uji Breusch-Godfrey masih
+        memiliki p-value < 0.05; oleh karena itu autokorelasi sisa ditangani dengan
+        standard error robust Newey-West (HAC).
+      - KESIMPULAN MODEL UTAMA: Model First Difference + HAC (Model 2) dijadikan
+        dasar kesimpulan uji hipotesis karena sudah stasioner, bebas multikolinearitas,
+        homoskedastis, dan autokorelasi sisanya telah dikoreksi dengan HAC.
 """
 print(laporan_asumsi)
 with open(f"{OUT}/uji_asumsi_klasik.txt", "w", encoding="utf-8") as f:
@@ -263,35 +253,41 @@ plt.savefig(f"{OUT}/05_diagnostik_asumsi_klasik.png", dpi=160)
 plt.close()
 
 # ============================================================
-# 4. UJI HIPOTESIS OLS (UJI F, UJI t, R2 — LEVEL HAC & FIRST DIFF HAC)
+# 4. UJI HIPOTESIS OLS (MODEL 2 FIRST DIFF HAC = DASAR KESIMPULAN UTAMA)
 # ============================================================
 with open(f"{OUT}/ols_summary.txt", "w", encoding="utf-8") as f:
-    f.write("=== MODEL 1A: OLS DATA LEVEL (NON-ROBUST) ===\n")
-    f.write(str(ols_lvl.summary()))
-    f.write("\n\n=== MODEL 1B: OLS DATA LEVEL DENGAN ROBUST HAC (NEWEY-WEST) ===\n")
-    f.write(str(ols_lvl_hac.summary()))
-    f.write("\n\n=== MODEL 2: OLS DATA FIRST DIFFERENCE (Δ / STASIONER) DENGAN ROBUST HAC ===\n")
+    f.write("=== MODEL UTAMA (MODEL 2): OLS FIRST DIFFERENCE (Δ / STASIONER) + ROBUST HAC ===\n")
+    f.write("(Digunakan sebagai dasar kesimpulan utama uji hipotesis penelitian)\n")
     f.write(str(ols_dif_hac.summary()))
+    f.write("\n\n=== PEMBANDING DIAGNOSTIK (MODEL 1A): OLS DATA LEVEL (NON-ROBUST, NON-STASIONER) ===\n")
+    f.write(str(ols_lvl.summary()))
+    f.write("\n\n=== PEMBANDING DIAGNOSTIK (MODEL 1B): OLS DATA LEVEL + ROBUST HAC (NON-STASIONER) ===\n")
+    f.write(str(ols_lvl_hac.summary()))
 
 hipotesis_rows = []
-for label, mod in [("OLS_Level_HAC", ols_lvl_hac), ("OLS_FirstDiff_HAC", ols_dif_hac)]:
+daftar_model_ols = [
+    ("Model_2_FirstDiff_HAC", "Dasar Kesimpulan Utama (Stasioner)", ols_dif_hac),
+    ("Model_1_Level_HAC", "Pembanding Diagnostik (Non-Stasioner)", ols_lvl_hac),
+]
+for label, peran, mod in daftar_model_ols:
     for var in mod.params.index:
-        pval = mod.pvalues[var]
+        pval = float(mod.pvalues[var])
         hipotesis_rows.append({
             "Model": label,
+            "Peran_Model": peran,
             "Variabel": var,
-            "Koefisien": round(mod.params[var], 4),
-            "Std_Err_HAC": round(mod.bse[var], 4),
-            "z_stat": round(mod.tvalues[var], 3),
+            "Koefisien": round(float(mod.params[var]), 4),
+            "Std_Err_HAC": round(float(mod.bse[var]), 4),
+            "z_stat": round(float(mod.tvalues[var]), 3),
             "p_value": round(pval, 4),
             "Signifikan_5%": "Ya (p < 0.05)" if pval < 0.05 else "Tidak (p >= 0.05)",
-            "R2_Model": round(mod.rsquared, 4),
+            "R2_Model": round(float(mod.rsquared), 4),
             "F_pvalue": round(float(mod.f_pvalue), 4),
         })
 hip_df = pd.DataFrame(hipotesis_rows)
 hip_df.to_csv(f"{OUT}/ringkasan_uji_hipotesis.csv", index=False)
 
-print("=== 4. RINGKASAN UJI HIPOTESIS (OLS LEVEL HAC vs FIRST DIFFERENCE HAC) ===")
+print("=== 4. RINGKASAN UJI HIPOTESIS (MODEL 2 FIRST DIFF HAC = DASAR KESIMPULAN UTAMA) ===")
 print(hip_df.to_string(index=False), "\n")
 
 # ============================================================
@@ -356,6 +352,10 @@ X_tr_ts, y_tr_ts = train_ts[FITUR_TS], train_ts["d_USD_IDR"]
 X_te_ts = test_ts[FITUR_TS]
 y_actual_test = test_ts["USD_IDR"]
 
+# Baseline Naif (Random Walk): Prediksi kurs hari ini = kurs kemarin (ΔŶ_t = 0)
+pred_naive_ts = test_ts["USD_IDR_prev"]
+pred_d_naive = np.zeros(len(test_ts))
+
 # OLS Time-Series (Differenced + Lag) -> rekonstruksi ke Rupiah
 ols_ts = sm.OLS(y_tr_ts, sm.add_constant(X_tr_ts)).fit()
 pred_d_ols = ols_ts.predict(sm.add_constant(X_te_ts, has_constant="add"))
@@ -378,29 +378,35 @@ pred_d_xgb = pd.Series(xgb_ts.predict(X_te_ts), index=test_ts.index)
 pred_xgb_ts = test_ts["USD_IDR_prev"] + pred_d_xgb
 
 
-def hitung_metrik(y_true, y_pred):
+def hitung_metrik(y_true, y_pred, d_true=None, d_pred=None):
     y_t = np.asarray(y_true, dtype=float)
     y_p = np.asarray(y_pred, dtype=float)
+    r2_delta = np.nan
+    if d_true is not None and d_pred is not None:
+        r2_delta = r2_score(np.asarray(d_true, dtype=float), np.asarray(d_pred, dtype=float))
     return {
         "RMSE_Rp": np.sqrt(mean_squared_error(y_t, y_p)),
         "MAE_Rp": mean_absolute_error(y_t, y_p),
         "MAPE_%": np.mean(np.abs((y_t - y_p) / y_t)) * 100.0,
         "R2": r2_score(y_t, y_p),
+        "R2_Delta": r2_delta,
     }
 
 
+d_actual_test = test_ts["d_USD_IDR"]
 hasil_perbandingan = pd.DataFrame({
     "OLS (Statis - Level)": hitung_metrik(y_te_stat, pred_ols_stat),
     "XGBoost (Statis - Level)": hitung_metrik(y_te_stat, pred_xgb_stat),
-    "OLS (Time-Series Δ + Lag)": hitung_metrik(y_actual_test, pred_ols_ts),
-    "XGBoost (Time-Series Δ + Lag)": hitung_metrik(y_actual_test, pred_xgb_ts),
+    "Baseline Naif (Kurs Kemarin)": hitung_metrik(y_actual_test, pred_naive_ts, d_actual_test, pred_d_naive),
+    "OLS (Time-Series Δ + Lag)": hitung_metrik(y_actual_test, pred_ols_ts, d_actual_test, pred_d_ols),
+    "XGBoost (Time-Series Δ + Lag)": hitung_metrik(y_actual_test, pred_xgb_ts, d_actual_test, pred_d_xgb),
 }).T
 
 print("=== 5. PERBANDINGAN AKURASI PREDIKSI PADA DATA TEST (20% TERBARU) ===")
 print(hasil_perbandingan.round(4), "\n")
 hasil_perbandingan.round(4).to_csv(f"{OUT}/perbandingan_model.csv")
 
-# Grafik 03: Prediksi vs Aktual (2 Panel: Statis vs Time-Series Dinamis)
+# Grafik 03: Prediksi vs Aktual (2 Panel: Statis vs Time-Series Dinamis + Baseline Kurs Kemarin)
 fig, axes = plt.subplots(2, 1, figsize=(12, 8.5), sharex=True)
 
 # Panel Atas: Model Statis (menunjukkan kegagalan ekstrapolasi XGBoost)
@@ -418,18 +424,21 @@ axes[0].set_title("A. Model Statis (Tanpa Differencing/Lag) — Gagal Ekstrapola
                   fontweight="bold")
 axes[0].legend(loc="upper left", fontsize=8.5)
 
-# Panel Bawah: Model Time-Series Dinamis (First Difference + Lag)
+# Panel Bawah: Baseline Kurs Kemarin vs Model Time-Series Dinamis (First Difference + Lag)
 axes[1].plot(test_ts.index, y_actual_test, label="Aktual USD/IDR", color="black", linewidth=1.6)
+axes[1].plot(test_ts.index, pred_naive_ts,
+             label=f"Baseline Kurs Kemarin (RMSE=Rp{hasil_perbandingan.loc['Baseline Naif (Kurs Kemarin)', 'RMSE_Rp']:.1f}, MAPE={hasil_perbandingan.loc['Baseline Naif (Kurs Kemarin)', 'MAPE_%']:.2f}%, R²={hasil_perbandingan.loc['Baseline Naif (Kurs Kemarin)', 'R2']:.4f})",
+             color="tab:gray", linestyle=":", linewidth=1.2, alpha=0.85)
 axes[1].plot(test_ts.index, pred_ols_ts,
-             label=f"OLS Time-Series Δ+Lag (RMSE=Rp{hasil_perbandingan.loc['OLS (Time-Series Δ + Lag)', 'RMSE_Rp']:.1f}, MAPE={hasil_perbandingan.loc['OLS (Time-Series Δ + Lag)', 'MAPE_%']:.2f}%, R²={hasil_perbandingan.loc['OLS (Time-Series Δ + Lag)', 'R2']:.4f})",
+             label=f"OLS Time-Series Δ+Lag (RMSE=Rp{hasil_perbandingan.loc['OLS (Time-Series Δ + Lag)', 'RMSE_Rp']:.1f}, MAPE={hasil_perbandingan.loc['OLS (Time-Series Δ + Lag)', 'MAPE_%']:.2f}%, R²={hasil_perbandingan.loc['OLS (Time-Series Δ + Lag)', 'R2']:.4f}, R²_Δ={hasil_perbandingan.loc['OLS (Time-Series Δ + Lag)', 'R2_Delta']:.3f})",
              color="tab:blue", linestyle="--", linewidth=1.3)
 axes[1].plot(test_ts.index, pred_xgb_ts,
-             label=f"XGBoost Time-Series Δ+Lag (RMSE=Rp{hasil_perbandingan.loc['XGBoost (Time-Series Δ + Lag)', 'RMSE_Rp']:.1f}, MAPE={hasil_perbandingan.loc['XGBoost (Time-Series Δ + Lag)', 'MAPE_%']:.2f}%, R²={hasil_perbandingan.loc['XGBoost (Time-Series Δ + Lag)', 'R2']:.4f})",
+             label=f"XGBoost Time-Series Δ+Lag (RMSE=Rp{hasil_perbandingan.loc['XGBoost (Time-Series Δ + Lag)', 'RMSE_Rp']:.1f}, MAPE={hasil_perbandingan.loc['XGBoost (Time-Series Δ + Lag)', 'MAPE_%']:.2f}%, R²={hasil_perbandingan.loc['XGBoost (Time-Series Δ + Lag)', 'R2']:.4f}, R²_Δ={hasil_perbandingan.loc['XGBoost (Time-Series Δ + Lag)', 'R2_Delta']:.3f})",
              color="tab:green", linewidth=1.3, alpha=0.9)
 axes[1].set_ylabel("USD/IDR (Rp)")
-axes[1].set_title("B. Model Time-Series Dinamis (First Difference Δ + Lag) — Mengikuti Pergerakan Kurs Secara Akurat",
+axes[1].set_title("B. Baseline Kurs Kemarin vs Model Time-Series Dinamis (First Difference Δ + Lag)",
                   fontweight="bold")
-axes[1].legend(loc="upper left", fontsize=8.5)
+axes[1].legend(loc="upper left", fontsize=8.2)
 
 fig.tight_layout()
 plt.savefig(f"{OUT}/03_prediksi_vs_aktual.png", dpi=160)

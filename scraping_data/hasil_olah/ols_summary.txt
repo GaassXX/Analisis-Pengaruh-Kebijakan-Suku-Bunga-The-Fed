@@ -1,11 +1,41 @@
-=== MODEL 1A: OLS DATA LEVEL (NON-ROBUST) ===
+=== MODEL UTAMA (MODEL 2): OLS FIRST DIFFERENCE (Δ / STASIONER) + ROBUST HAC ===
+(Digunakan sebagai dasar kesimpulan utama uji hipotesis penelitian)
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:                USD_IDR   R-squared:                       0.138
+Model:                            OLS   Adj. R-squared:                  0.136
+Method:                 Least Squares   F-statistic:                     59.24
+Date:                Tue, 22 Dec 2026   Prob (F-statistic):           3.02e-36
+Time:                        19:19:27   Log-Likelihood:                -8695.2
+No. Observations:                1548   AIC:                         1.740e+04
+Df Residuals:                    1544   BIC:                         1.742e+04
+Df Model:                           3                                         
+Covariance Type:                  HAC                                         
+==============================================================================
+                 coef    std err          z      P>|z|      [0.025      0.975]
+------------------------------------------------------------------------------
+const          2.0451      1.252      1.633      0.102      -0.409       4.500
+Fed_Rate      30.1043     48.952      0.615      0.539     -65.841     126.049
+DXY           56.6955      4.777     11.868      0.000      47.333      66.058
+US10Y         71.9100     32.065      2.243      0.025       9.063     134.756
+==============================================================================
+Omnibus:                      171.983   Durbin-Watson:                   2.467
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):             1484.569
+Skew:                          -0.027   Prob(JB):                         0.00
+Kurtosis:                       7.797   Cond. No.                         20.4
+==============================================================================
+
+Notes:
+[1] Standard Errors are heteroscedasticity and autocorrelation robust (HAC) using 5 lags and without small sample correction
+
+=== PEMBANDING DIAGNOSTIK (MODEL 1A): OLS DATA LEVEL (NON-ROBUST, NON-STASIONER) ===
                             OLS Regression Results                            
 ==============================================================================
 Dep. Variable:                USD_IDR   R-squared:                       0.858
 Model:                            OLS   Adj. R-squared:                  0.857
 Method:                 Least Squares   F-statistic:                     3106.
 Date:                Tue, 22 Dec 2026   Prob (F-statistic):               0.00
-Time:                        18:07:07   Log-Likelihood:                -11586.
+Time:                        19:19:27   Log-Likelihood:                -11586.
 No. Observations:                1550   AIC:                         2.318e+04
 Df Residuals:                    1546   BIC:                         2.320e+04
 Df Model:                           3                                         
@@ -29,14 +59,14 @@ Notes:
 [2] The condition number is large, 2.55e+03. This might indicate that there are
 strong multicollinearity or other numerical problems.
 
-=== MODEL 1B: OLS DATA LEVEL DENGAN ROBUST HAC (NEWEY-WEST) ===
+=== PEMBANDING DIAGNOSTIK (MODEL 1B): OLS DATA LEVEL + ROBUST HAC (NON-STASIONER) ===
                             OLS Regression Results                            
 ==============================================================================
 Dep. Variable:                USD_IDR   R-squared:                       0.858
 Model:                            OLS   Adj. R-squared:                  0.857
 Method:                 Least Squares   F-statistic:                     315.5
 Date:                Tue, 22 Dec 2026   Prob (F-statistic):          9.16e-160
-Time:                        18:07:07   Log-Likelihood:                -11586.
+Time:                        19:19:27   Log-Likelihood:                -11586.
 No. Observations:                1550   AIC:                         2.318e+04
 Df Residuals:                    1546   BIC:                         2.320e+04
 Df Model:                           3                                         
@@ -59,32 +89,3 @@ Notes:
 [1] Standard Errors are heteroscedasticity and autocorrelation robust (HAC) using 10 lags and without small sample correction
 [2] The condition number is large, 2.55e+03. This might indicate that there are
 strong multicollinearity or other numerical problems.
-
-=== MODEL 2: OLS DATA FIRST DIFFERENCE (Δ / STASIONER) DENGAN ROBUST HAC ===
-                            OLS Regression Results                            
-==============================================================================
-Dep. Variable:                USD_IDR   R-squared:                       0.138
-Model:                            OLS   Adj. R-squared:                  0.136
-Method:                 Least Squares   F-statistic:                     59.24
-Date:                Tue, 22 Dec 2026   Prob (F-statistic):           3.02e-36
-Time:                        18:07:07   Log-Likelihood:                -8695.2
-No. Observations:                1548   AIC:                         1.740e+04
-Df Residuals:                    1544   BIC:                         1.742e+04
-Df Model:                           3                                         
-Covariance Type:                  HAC                                         
-==============================================================================
-                 coef    std err          z      P>|z|      [0.025      0.975]
-------------------------------------------------------------------------------
-const          2.0451      1.252      1.633      0.102      -0.409       4.500
-Fed_Rate      30.1043     48.952      0.615      0.539     -65.841     126.049
-DXY           56.6955      4.777     11.868      0.000      47.333      66.058
-US10Y         71.9100     32.065      2.243      0.025       9.063     134.756
-==============================================================================
-Omnibus:                      171.983   Durbin-Watson:                   2.467
-Prob(Omnibus):                  0.000   Jarque-Bera (JB):             1484.569
-Skew:                          -0.027   Prob(JB):                         0.00
-Kurtosis:                       7.797   Cond. No.                         20.4
-==============================================================================
-
-Notes:
-[1] Standard Errors are heteroscedasticity and autocorrelation robust (HAC) using 5 lags and without small sample correction
