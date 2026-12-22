@@ -1,6 +1,15 @@
-# Analisis Pengaruh Kebijakan Suku Bunga The Fed, Indeks Dolar AS (DXY), dan Yield Obligasi AS 10 Tahun terhadap Nilai Tukar USD/IDR (2021–2026)
+# Analisis Pengaruh Kebijakan Suku Bunga The Fed, Indeks Dolar AS (DXY), dan Yield Obligasi AS 10 Tahun terhadap Nilai Tukar USD/IDR Periode 2021–2026 Menggunakan Regresi Linear Berganda dan XGBoost
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/GaassXX/Analisis-Pengaruh-Kebijakan-Suku-Bunga-The-Fed/blob/main/analisis_usd_idr_colab.ipynb)
+
+### Mata Kuliah: Statistik — Kelompok 8
+| NIM | Nama Anggota |
+| :--- | :--- |
+| `20240801119` | **Fadhil Afiq Badruzzaman** |
+| `20240801187` | **Rizqi Bagas Wicaksono** |
+| `20240801047` | **Zefhana Ananda** |
+
+---
 
 Repositori proyek **UAS Statistik** yang menganalisis pengaruh indikator moneter dan pasar keuangan Amerika Serikat terhadap nilai tukar Rupiah (`USD/IDR`) periode **2021–2026** menggunakan **Regresi Linear Berganda (OLS)** dan **XGBoost Regressor**.
 
