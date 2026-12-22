@@ -60,7 +60,6 @@ Klik tombol **Open in Colab** di atas, lalu pilih menu **`Runtime` -> `Run all`*
 ## Struktur Repositori
 ```text
 ├── analisis_usd_idr_colab.ipynb          # Notebook interaktif siap jalan di Google Colab
-├── slide_presentasi.md                   # Skrip bicara 10 slide (dibagi 3 anggota), kamus angka & Q&A
 ├── panduan.md                            # Referensi detail hasil analisis & metodologi UAS
 ├── requirements.txt                      # Daftar dependensi Python
 └── scraping_data/
