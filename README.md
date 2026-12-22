@@ -15,12 +15,44 @@ Repositori proyek **UAS Statistik** yang menganalisis pengaruh indikator moneter
 
 ---
 
-## Latar Belakang Profesi, Lingkup & Kriteria Data
-* **Bidang Profesi Terkait:** *Financial Data Analyst*, *Quantitative Researcher*, serta *Treasury & FX Risk Analyst* (di sektor perbankan, *fintech*, perusahaan ekspor-impor, dan manajemen risiko korporasi).
-* **Alasan Ketertarikan Kelompok:** Pergerakan kurs `USD/IDR` berdampak langsung pada biaya impor bahan baku, pengadaan infrastruktur teknologi (*cloud server* & perangkat keras), hingga stabilitas harga domestik. Kelompok kami tertarik mempraktikkan bagaimana seorang *Data Analyst* di bidang keuangan memadukan **Statistik Inferensial (OLS)** untuk mengukur besaran dampak kebijakan moneter AS secara ilmiah dan **Machine Learning (XGBoost)** untuk menguji batas akurasi prediksi nilai tukar dibanding tolok ukur pasar (*random walk*).
-* **Lingkup & Kriteria Data:**
-  * **Cakupan Waktu:** Data sekunder deret waktu (*time-series*) harian selama 6 tahun (**4 Januari 2021 – 18 Desember 2026**, total **$N = 1.550$ hari kerja**), mencakup siklus bunga rendah pasca-pandemi (2021), kenaikan agresif bunga The Fed (2022–2023), fase suku bunga puncak (2024), hingga penyesuaian suku bunga & gejolak *yield* obligasi AS (2025–2026).
-  * **Kriteria Kualitas & Pembersihan Data:** Diambil langsung dari sumber institusi resmi **FRED (Federal Reserve Bank of St. Louis)** dan **Yahoo Finance**, diselaraskan hari kerjanya (*forward-fill* pada hari libur salah satu negara), dibersihkan dari **18 titik *bad-tick/glitch* kuotasi harian** (>1,7% lonjakan sesaat menyimpang dari median lokal 31 hari), serta disesuaikan perbedaan zona waktu penutupan pasar AS ($t-1$) terhadap pembukaan pasar Rupiah ($t$).
+## Pemenuhan Struktur Soal Proyek UAS Statistik
+
+### 1. Bidang Profesi Terkait & Alasan Ketertarikan
+* **Bidang Profesi:** *Financial Data Analyst*, *Quantitative Researcher*, serta *Treasury & FX Risk Analyst* (di sektor perbankan, *fintech*, perusahaan ekspor-impor, dan manajemen risiko korporasi).
+* **Alasan Ketertarikan:** Pergerakan nilai tukar `USD/IDR` berdampak langsung terhadap biaya impor bahan baku industri, pengadaan infrastruktur teknologi (*cloud server* & perangkat keras IT), hingga stabilitas harga domestik. Kelompok kami tertarik mempraktikkan bagaimana profesi *Data Analyst* di bidang keuangan memadukan **Statistik Inferensial (Regresi & Uji Hipotesa OLS)** dengan **Algoritma Machine Learning (XGBoost)** untuk menganalisis dan memprediksi arah pergerakan nilai tukar.
+
+### 2. Pemilihan Masalah & Tujuan Penyelesaian Masalah
+* **Masalah yang Diteliti:** Depresiasi dan fluktuasi nilai tukar Rupiah terhadap Dolar AS (`USD/IDR`) dari kisaran Rp13.800 hingga menembus Rp18.400 selama siklus kebijakan moneter The Fed periode 2021–2026.
+* **Tujuan Penyelesaian Masalah:**
+  1. Mengukur secara statistik pengaruh simultan dan parsial kebijakan suku bunga The Fed (`Fed_Rate`), Indeks Dolar AS (`DXY`), dan *Yield* Obligasi AS 10 Tahun (`US10Y`) terhadap perubahan nilai tukar `USD/IDR`.
+  2. Memodelkan dan membandingkan akurasi prediksi pergerakan nilai tukar `USD/IDR` antara **Regresi Linear Berganda (OLS)** dan algoritma **XGBoost Regressor** terhadap tolok ukur pasar (*Baseline Kurs Kemarin*).
+
+### 3. Lingkup Data & Kriteria Data yang Direncanakan
+* **Lingkup Data:** Data sekunder deret waktu (*time-series*) harian selama **6 tahun (4 Januari 2021 – 18 Desember 2026, $N = 1.550$ hari kerja)** yang mencakup empat variabel makro-finansial (`USD_IDR`, `Fed_Rate`, `DXY`, `US10Y`).
+* **Kriteria Data yang Direncanakan:**
+  1. Bersumber dari institusi keuangan resmi dan publik (**FRED Federal Reserve Bank of St. Louis** & **Yahoo Finance**).
+  2. Bertipe numerik kontinu harian tanpa nilai kosong (*0 missing values*) dan tersinkronisasi pada kalender hari kerja perdagangan valas.
+  3. Bebas dari kuotasi anomali sesaat (*bad-tick/glitch* > 1,7% terhadap median lokal 31 hari).
+  4. Tersinkronisasi secara zona waktu perdagangan (penutupan pasar AS sesi $t-1$ dipasangkan terhadap perubahan kurs Rupiah sesi $t$).
+
+### 4. Tata Cara Pengolahan Data yang Direncanakan
+1. **Pencarian Data (*Web Scraping* dengan Python):** Penarikan otomatis menggunakan Python (`requests` pada *endpoint* grafik FRED dan `yfinance` pada Yahoo Finance) di `scraping_data/scrape_clean.py`.
+2. **Pembersihan Data (*Data Cleaning* Sesuai Kriteria):** Konversi tipe numerik & tanggal, penyatuan kalender kerja (*left-merge* & *forward-fill* hari libur), penghapusan duplikat/nilai kosong, serta koreksi 18 titik *bad-tick* harian menggunakan interpolasi linear.
+3. **Pengolahan Data Statistik & Algoritma Khusus (`scraping_data/analisis.py`):**
+   * Statistik Deskriptif & Analisis **Korelasi Pearson** (Level vs *First Difference*).
+   * Uji Stasioneritas (**ADF Test**) & **4 Uji Asumsi Klasik** (Normalitas, Multikolinearitas VIF, Heteroskedastisitas Breusch-Pagan, Autokorelasi Durbin-Watson & Breusch-Godfrey + koreksi **Newey-West HAC**).
+   * **Regresi Linear Berganda & Pengujian Hipotesa** (Uji F simultan & Uji t/z parsial pada Model 2 *First Difference + HAC*).
+   * **Pemodelan Algoritma Khusus XGBoost Regressor** vs OLS (evaluasi *Train* 80% : *Test* 20% menggunakan `RMSE`, `MAE`, `MAPE`, $R^2$, dan $R^2_\Delta$).
+4. **Penarikan Kesimpulan:** Menarik kesimpulan kausalitas dari model regresi stasioner (Model 2) dan kesimpulan prediktif dari perbandingan melawan *Baseline Kurs Kemarin*.
+
+### 5. Bukti Hasil Web Scraping Python & Data Cleaning (*Before vs After*)
+| Tahap & Nama File | Sumber Scraping Python | Jumlah Baris | Kondisi Data |
+| :--- | :--- | :---: | :--- |
+| `fed_rate_raw.csv` *(Mentah)* | `requests` $\to$ FRED (`DFF`) | 2.178 baris | Termasuk hari Sabtu–Minggu (kalender penuh) |
+| `us10y_raw.csv` *(Mentah)* | `requests` $\to$ FRED (`DGS10`) | 1.555 baris | Terdapat nilai kosong pada hari libur obligasi AS |
+| `dxy_raw.csv` *(Mentah)* | `yfinance` $\to$ Yahoo (`DX-Y.NYB`) | 1.500 baris | Kalender hari bursa berjangka AS |
+| `usdidr_raw.csv` *(Mentah)* | `yfinance` $\to$ Yahoo (`USDIDR=X`) | 1.551 baris | Terdapat 18 titik *bad-tick/glitch* kuotasi harian |
+| **`dataset_final_clean.csv` *(Bersih)*** | **Hasil Merge & Cleaning Sesuai Kriteria** | **1.550 baris** | **Seragam, 0 *missing value*, 18 *glitch* terkoreksi** |
 
 ---
 

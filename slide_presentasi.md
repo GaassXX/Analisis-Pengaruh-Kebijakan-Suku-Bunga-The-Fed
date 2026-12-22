@@ -28,40 +28,40 @@
 
 ---
 
-### SLIDE 1 — Judul, Bidang Profesi & Alasan Ketertarikan
+### SLIDE 1 — Bidang Profesi, Masalah, Tujuan & Tata Cara Pengolahan Data
 **Pembicara:** Fadhil Afiq Badruzzaman (`20240801119`)
 
 * **a) Poin Siap Salin ke PPT/Canva:**
-  * **Kelompok 8 — UAS Statistik:** Fadhil (`20240801119`), Rizqi (`20240801187`), Zefhana (`20240801047`).
-  * **Bidang Profesi Terkait:** *Financial Data Analyst* & *Treasury / FX Risk Analyst* (Perbankan, *Fintech*, Korporasi Ekspor-Impor).
-  * **Alasan Ketertarikan:** Naik-turunnya kurs `USD/IDR` berdampak langsung ke biaya impor, harga perangkat IT/*cloud server*, dan stabilitas ekonomi domestik.
-  * **Tujuan Proyek:** Mengukur pengaruh indikator moneter AS terhadap Rupiah (**Regresi Linear Berganda / OLS**) sekaligus menguji akurasi prediksinya (**OLS vs XGBoost**).
-* **b) Visual di Slide:** Halaman judul + identitas anggota (tanpa grafik data).
+  * **Bidang Profesi & Alasan Ketertarikan:** *Financial Data Analyst* & *FX Risk Analyst* — pergerakan `USD/IDR` berdampak langsung pada biaya impor, infrastruktur IT/*cloud*, dan risiko bisnis.
+  * **Masalah & Tujuan Penyelesaian:** Meneliti pelemahan Rupiah 2021–2026 untuk **(1)** menguji pengaruh suku bunga The Fed, DXY, & Yield AS 10Y serta **(2)** memprediksi pergerakan kurs.
+  * **Tata Cara Pengolahan Data yang Direncanakan:**
+    `Web Scraping Python` $\to$ `Data Cleaning Sesuai Kriteria` $\to$ `Korelasi & Uji Asumsi Klasik` $\to$ `Uji Hipotesa Regresi OLS & Algoritma XGBoost` $\to$ `Penarikan Kesimpulan`.
+* **b) Visual di Slide:** Halaman judul Kelompok 8 + bagan panah 5 langkah *Tata Cara Pengolahan Data* di atas.
 * **c) Skrip Bicara ("Cara Ngomong" — Fadhil):**
-  > *"Selamat pagi/siang Bapak/Ibu Dosen dan teman-teman, kami dari Kelompok 8 bersama saya Fadhil, lalu Rizqi dan Zefhana. Di proyek UAS Statistik ini kami mengangkat bidang profesi **Financial Data Analyst dan FX Risk Analyst**. Kenapa kami tertarik sama bidang ini? Karena kurs Dolar ke Rupiah itu efeknya dekat banget sama kita — mulai dari biaya perusahaan bayar server cloud, harga barang impor elektronik, sampai risiko bisnis. Nah, di sini kami pengen mempraktikkan gimana seorang Data Analyst memakai **Regresi Linear Berganda** buat menguji pengaruh kebijakan moneter AS ke Rupiah, sekaligus membandingkannya dengan algoritma machine learning **XGBoost** untuk prediksi."*
+  > *"Selamat pagi/siang Bapak/Ibu Dosen dan teman-teman, kami dari Kelompok 8 bersama saya Fadhil, lalu Rizqi dan Zefhana. Sesuai tahapan proyek UAS, pertama kami menetapkan bidang profesi yaitu **Financial Data Analyst dan FX Risk Analyst**. Kami tertarik di bidang ini karena gejolak kurs Dolar ke Rupiah berdampak langsung ke biaya impor bahan baku sampai harga sewa server cloud IT. Masalah yang kami teliti adalah fluktuasi USD/IDR sepanjang 2021–2026, dengan tujuan mengukur pengaruh kebijakan moneter AS sekaligus memprediksi arah nilai tukar. Tata cara pengolahan data yang kami rencanakan dimulai dari web scraping dengan Python, data cleaning sesuai kriteria, analisis korelasi dan uji asumsi klasik, pengujian hipotesa regresi linear berganda, hingga perbandingan prediksi menggunakan algoritma khusus XGBoost."*
 
 ---
 
-### SLIDE 2 — Lingkup, Kriteria Data & Penjelasan Variabel (Termasuk Arti `US10Y`)
+### SLIDE 2 — Lingkup, Kriteria Data, Web Scraping Python & Data Cleaning
 **Pembicara:** Fadhil Afiq Badruzzaman (`20240801119`)
 
 * **a) Poin Siap Salin ke PPT/Canva:**
-  * **Lingkup Data (6 Tahun):** Deret waktu harian **4 Januari 2021 – 18 Desember 2026** (**$N = 1.550$ hari kerja**).
-  * **Variabel & Sumber Resmi:** Target `USD_IDR` & fitur `DXY` (Yahoo Finance); fitur `Fed_Rate` (`DFF`) & `US10Y` (`DGS10`) dari **FRED Bank Sentral AS**.
-  * **Catatan `US10Y` (Obligasi 10 Tahun vs Data 6 Tahun):** *"10 Tahun"* adalah **nama produk/tenor jatuh tempo surat utangnya** (acuan standar global), sedangkan angka *yield*-nya diperdagangkan & berubah **setiap hari**, sehingga bisa diamati harian selama periode 6 tahun (2021–2026).
-  * **Kriteria Pembersihan & Zona Waktu:** Koreksi **18 hari *bad-tick/glitch*** Yahoo Finance + penyesuaian zona waktu pasar AS sesi semalam ($\Delta X_{t-1}$) terhadap kurs Rupiah hari ini ($\Delta \text{USD/IDR}_t$).
-* **b) Visual di Slide:** Cuplikan 5 baris pertama dari `scraping_data/dataset_final_clean.xlsx` (Sheet `Dataset_Bersih`):
+  * **Lingkup Data (6 Tahun):** Deret waktu harian **4 Januari 2021 – 18 Desember 2026** (**$N = 1.550$ hari kerja**). *(Catatan `US10Y`: "10 Tahun" adalah tenor surat utang patokan global yang diperdagangkan & berubah nilainya setiap hari)*.
+  * **Kriteria Data & Web Scraping Python (`scrape_clean.py`):** Data numerik harian resmi, ditarik otomatis dengan Python `requests` dari **FRED** (`DFF`, `DGS10`) dan `yfinance` dari **Yahoo Finance** (`DX-Y.NYB`, `USDIDR=X`).
+  * **Data Cleaning Sesuai Kriteria (*Before $\to$ After*):** Penyatuan kalender hari kerja (*forward-fill* libur), hapus nilai kosong, koreksi **18 titik *bad-tick/glitch*** (>1,7% dari median 31 hari) $\to$ menghasilkan **1.550 baris bersih (0 *missing value*)**.
+  * **Penyesuaian Zona Waktu:** Pasar Rupiah tutup sore sebelum pasar AS buka malamnya $\to$ perubahan Rupiah hari-$t$ ($\Delta \text{USD/IDR}_t$) dipasangkan dengan perubahan pasar AS sesi semalam ($\Delta X_{t-1}$).
+* **b) Visual di Slide:** Tabel Bukti *Before vs After Data Cleaning* + contoh baris `dataset_final_clean.xlsx`:
 
-| Date | USD_IDR (Rp) | DXY (Poin) | US10Y (%) | Fed_Rate (%) |
-| :---: | :---: | :---: | :---: | :---: |
-| 2021-01-04 | 14.022,50 | 89,88 | 0,93 | 0,09 |
-| 2021-01-05 | 13.931,40 | 89,44 | 0,96 | 0,09 |
-| 2021-01-06 | 13.930,00 | 89,53 | 1,04 | 0,09 |
-| 2021-01-07 | 13.951,50 | 89,83 | 1,08 | 0,09 |
-| 2021-01-08 | 13.892,98 | 90,10 | 1,13 | 0,09 |
+| File Data | Tahap | Jumlah Baris | Keterangan Hasil Scraping & Cleaning Python |
+| :--- | :---: | :---: | :--- |
+| `fed_rate_raw.csv` | Mentah (*Scraping* FRED) | 2.178 baris | Termasuk Sabtu–Minggu |
+| `us10y_raw.csv` | Mentah (*Scraping* FRED) | 1.555 baris | Ada baris kosong di hari libur obligasi AS |
+| `dxy_raw.csv` | Mentah (*Scraping* Yahoo) | 1.500 baris | Hari bursa berjangka AS |
+| `usdidr_raw.csv` | Mentah (*Scraping* Yahoo) | 1.551 baris | Ada 18 titik *bad-tick/glitch* kuotasi |
+| **`dataset_final_clean.csv`** | **Final (*Data Cleaning*)** | **1.550 baris** | **Seragam, 0 *missing value*, 18 *glitch* bersih** |
 
 * **c) Skrip Bicara ("Cara Ngomong" — Fadhil):**
-  > *"Untuk datanya, kami ambil data harian resmi selama 6 tahun dari awal 2021 sampai Desember 2026, totalnya 1.550 hari kerja. Variabelnya ada kurs USD/IDR, suku bunga The Fed, indeks Dolar DXY, dan Yield Obligasi AS 10 Tahun atau US10Y. Biar nggak salah paham: '10 Tahun' di US10Y itu adalah jenis tenor surat utang pemerintah AS yang jadi patokan standar investor sedunia, bukan berarti datanya harus 10 tahun — karena obligasi ini diperjualbelikan tiap hari di pasar, angka yield hariannya berubah terus tiap hari kerja selama 2021 sampai 2026. Data ini juga sudah kami bersihkan dari 18 titik glitch Yahoo Finance, dan kami sesuaikan zona waktunya karena pasar Rupiah tutup sore sebelum pasar AS buka malamnya."*
+  > *"Masuk ke Slide 2 tentang lingkup, kriteria, scraping, dan cleaning data. Lingkup data kami adalah data harian 6 tahun dari Januari 2021 sampai Desember 2026. Sekilas info soal variabel US10Y: angka '10 Tahun' itu adalah jenis tenor surat utang pemerintah AS yang jadi patokan investor global, dan yield-nya bergerak setiap hari kerja sehingga bisa diteliti harian selama 6 tahun. Untuk pencarian data, kami melakukan web scraping memakai Python — library requests ke web FRED dan yfinance ke Yahoo Finance. Seperti terlihat di tabel, jumlah baris mentah awalnya beda-beda dari 1.500 sampai 2.178 baris dan masih ada data kosong serta 18 titik glitch lonjakan palsu. Setelah dilakukan data cleaning sesuai kriteria yang kami rencanakan, terbentuk dataset bersih 1.550 hari kerja tanpa nilai kosong, yang juga sudah disesuaikan perbedaan zona waktu pasar AS semalam terhadap pasar Rupiah hari ini."*
 
 ---
 

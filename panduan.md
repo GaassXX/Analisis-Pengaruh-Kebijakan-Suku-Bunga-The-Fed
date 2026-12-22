@@ -21,20 +21,20 @@
 
 ## Struktur 10 Slide Presentasi UAS & Cara Menjelaskannya
 
-### Slide 1 — Judul, Bidang Profesi & Tujuan Penelitian
-* **Bidang Profesi & Alasan Ketertarikan:** *Financial Data Analyst* / *Treasury & FX Risk Analyst* — kami tertarik karena fluktuasi `USD/IDR` berdampak langsung pada biaya impor, harga infrastruktur teknologi (*cloud/hardware*), dan risiko bisnis, sehingga membutuhkan perpaduan uji statistik (OLS) dan prediksi komputasi (XGBoost).
-* **Poin Tujuan Penelitian:**
+### Slide 1 — Bidang Profesi, Tujuan & Tata Cara Pengolahan Data
+* **Bidang Profesi & Alasan Ketertarikan:** *Financial Data Analyst* / *Treasury & FX Risk Analyst* — kami tertarik karena fluktuasi `USD/IDR` berdampak langsung pada biaya impor, harga infrastruktur teknologi (*cloud/hardware*), dan risiko bisnis, sehingga membutuhkan perpaduan uji statistik (OLS) dan algoritma prediksi (XGBoost).
+* **Poin Tujuan Penyelesaian Masalah:**
   1. Menguji pengaruh simultan (Uji F) dan parsial (Uji t) dari Suku Bunga The Fed (`Fed_Rate`), Indeks Dolar AS (`DXY`), dan Yield Obligasi AS 10 Tahun (`US10Y`) terhadap perubahan nilai tukar `USD/IDR` (2021–2026).
-  2. Membandingkan akurasi prediksi pendekatan parametrik (**Regresi Linear Berganda / OLS**) vs *machine learning* non-parametrik (**XGBoost Regressor**) dengan tolok ukur objektif (*Baseline Kurs Kemarin*).
-* **Cara Ngomong:** *"Penelitian ini berangkat dari peran profesi Financial Data Analyst & Risk Analyst dalam memantau risiko kurs. Kami menggabungkan **statistik inferensial (OLS)** pada data stasioner untuk menguji hipotesis pengaruh variabel moneter AS terhadap Rupiah, serta **machine learning (XGBoost)** untuk menguji seberapa jauh indikator makro AS mampu meningkatkan akurasi prediksi dibanding sekadar menggunakan kurs hari sebelumnya."*
+  2. Membandingkan akurasi prediksi pendekatan parametrik (**Regresi Linear Berganda / OLS**) vs algoritma khusus (**XGBoost Regressor**) dengan tolok ukur objektif (*Baseline Kurs Kemarin*).
+* **Tata Cara Pengolahan Data yang Direncanakan:** *Web Scraping Python (`requests` & `yfinance`)* $\to$ *Data Cleaning Sesuai Kriteria* $\to$ *Korelasi Pearson & 4 Uji Asumsi Klasik* $\to$ *Uji Hipotesa Regresi OLS & Algoritma XGBoost* $\to$ *Penarikan Kesimpulan*.
 
 ---
 
-### Slide 2 — Lingkup, Kriteria & Pembersihan Data (*Data Preprocessing*)
-* **Lingkup & Kriteria Data:** Data sekunder deret waktu harian 6 tahun (**4 Januari 2021 – 18 Desember 2026**, **$N = 1.550$ hari kerja**) yang mencakup satu siklus moneter penuh dari era bunga 0% pasca-pandemi hingga dinamika 2025–2026.
-* **Sumber Data Resmi** (`scraping_data/scrape_clean.py`):
-  * **FRED (Federal Reserve Economic Data):** `DFF` (`Fed_Rate`) dan `DGS10` (`US10Y`).
-  * **Yahoo Finance:** `DX-Y.NYB` (`DXY`) dan `USDIDR=X` (`USD_IDR`).
+### Slide 2 — Lingkup, Kriteria Data, Web Scraping Python & Data Cleaning
+* **Lingkup & Kriteria Data:** Data sekunder deret waktu harian 6 tahun (**4 Januari 2021 – 18 Desember 2026**, **$N = 1.550$ hari kerja**), numerik kontinu tanpa nilai kosong, bebas anomali *bad-tick*, dan tersinkronisasi zona waktu. *(Catatan `US10Y`: "10 Tahun" adalah tenor surat utang acuan global yang diperdagangkan harian).*
+* **Bukti Web Scraping Python & Data Cleaning (`scraping_data/scrape_clean.py`):**
+  * Data mentah hasil *scraping* memiliki jumlah baris berbeda (`fed_rate_raw.csv`: 2.178 baris; `us10y_raw.csv`: 1.555 baris; `dxy_raw.csv`: 1.500 baris; `usdidr_raw.csv`: 1.551 baris + 18 *glitch*).
+  * Setelah *Data Cleaning* sesuai kriteria (*merge* hari kerja, *forward-fill* libur, koreksi 18 *bad-tick* >1,7% dari median 31 hari) dihasilkan **`dataset_final_clean.csv` (1.550 baris seragam, 0 *missing value*)**.
 * **Tahap *Cleaning* Penting:**
   1. *Forward-fill* untuk menyamakan hari libur pasar AS & Indonesia.
   2. Pembersihan **18 titik *bad tick/glitch* kuotasi harian** Yahoo Finance (>1,7% lonjakan sesaat menyimpang dari median lokal 31 hari) menggunakan interpolasi linear.
