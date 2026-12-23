@@ -4,8 +4,13 @@ tanpa memerlukan koneksi internet tambahan.
 """
 import os
 import zipfile
+from pathlib import Path
 from xml.sax.saxutils import escape
 import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+PROC = ROOT / "data" / "processed"
+TAB = ROOT / "output" / "tables"
 
 
 def col_letter(idx):
@@ -138,7 +143,7 @@ def write_xlsx(filepath, sheets):
 
 
 def main():
-    df = pd.read_csv("dataset_final_clean.csv")
+    df = pd.read_csv(PROC / "dataset_final_clean.csv")
     df_clean = df.copy()
     for col in ["USD_IDR", "DXY", "US10Y", "Fed_Rate"]:
         df_clean[col] = df_clean[col].round(2)
@@ -146,12 +151,12 @@ def main():
     sheets = [("Dataset_Bersih", df_clean)]
 
     extra_files = [
-        ("Statistik_Deskriptif", "hasil_olah/00_statistik_deskriptif.csv", "Variabel"),
-        ("Uji_Stasioneritas_ADF", "hasil_olah/uji_stasioneritas_adf.csv", None),
-        ("Uji_VIF", "hasil_olah/vif.csv", None),
-        ("Uji_Asumsi_Klasik", "hasil_olah/ringkasan_asumsi_klasik.csv", None),
-        ("Uji_Hipotesis_OLS", "hasil_olah/ringkasan_uji_hipotesis.csv", None),
-        ("Perbandingan_Model", "hasil_olah/perbandingan_model.csv", "Model"),
+        ("Statistik_Deskriptif", TAB / "00_statistik_deskriptif.csv", "Variabel"),
+        ("Uji_Stasioneritas_ADF", TAB / "uji_stasioneritas_adf.csv", None),
+        ("Uji_VIF", TAB / "vif.csv", None),
+        ("Uji_Asumsi_Klasik", TAB / "ringkasan_asumsi_klasik.csv", None),
+        ("Uji_Hipotesis_OLS", TAB / "ringkasan_uji_hipotesis.csv", None),
+        ("Perbandingan_Model", TAB / "perbandingan_model.csv", "Model"),
     ]
     for sheet_name, path, rename_first in extra_files:
         if os.path.exists(path):
@@ -160,7 +165,7 @@ def main():
                 d = d.rename(columns={d.columns[0]: rename_first})
             sheets.append((sheet_name, d))
 
-    out_xlsx = "dataset_final_clean.xlsx"
+    out_xlsx = PROC / "dataset_final_clean.xlsx"
     write_xlsx(out_xlsx, sheets)
     print(f"[OK] File Excel berhasil dibuat: {out_xlsx} ({len(sheets)} sheet)")
 

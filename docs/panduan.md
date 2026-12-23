@@ -1,21 +1,21 @@
 # Panduan Presentasi & Hasil Lengkap UAS Statistik
 **Judul:** *Analisis Pengaruh Kebijakan Suku Bunga The Fed, Indeks Dolar AS (DXY), dan Yield Obligasi AS 10 Tahun terhadap Nilai Tukar USD/IDR Periode 2021–2026 Menggunakan Regresi Linear Berganda dan XGBoost*
 
-> **Tips:** Seluruh file gambar (`.png`) dan tabel angka (`.csv` / `.txt`) siap pakai untuk PowerPoint sudah tersimpan di folder `scraping_data/hasil_olah/`. Di bawah ini adalah **susunan 10 slide presentasi** lengkap dengan **kalimat penjelasan lisan** dan **jawaban pertanyaan jebakan dosen**.
+> **Tips:** Seluruh file gambar (`.png`) dan tabel angka (`.csv` / `.txt`) siap pakai untuk PowerPoint sudah tersimpan di folder `output/`. Di bawah ini adalah **susunan 10 slide presentasi** lengkap dengan **kalimat penjelasan lisan** dan **jawaban pertanyaan jebakan dosen**.
 
 ---
 
 ## Galeri Grafik Baru (Siap Masuk PPT)
 
-![Pergerakan 4 Variabel Penelitian (2021-2026)](scraping_data/hasil_olah/01_tren_4_variabel.png)
+![Pergerakan 4 Variabel Penelitian (2021-2026)](../output/figures/01_tren_4_variabel.png)
 
-![Heatmap Korelasi Pearson: Level vs First Difference](scraping_data/hasil_olah/02_heatmap_korelasi.png)
+![Heatmap Korelasi Pearson: Level vs First Difference](../output/figures/02_heatmap_korelasi.png)
 
-![Diagnostik 4 Uji Asumsi Klasik OLS](scraping_data/hasil_olah/05_diagnostik_asumsi_klasik.png)
+![Diagnostik 4 Uji Asumsi Klasik OLS](../output/figures/05_diagnostik_asumsi_klasik.png)
 
-![Komparasi Prediksi OLS vs XGBoost: Statis vs Time-Series](scraping_data/hasil_olah/03_prediksi_vs_aktual.png)
+![Komparasi Prediksi OLS vs XGBoost: Statis vs Time-Series](../output/figures/03_prediksi_vs_aktual.png)
 
-![Feature Importance XGBoost](scraping_data/hasil_olah/04_feature_importance.png)
+![Feature Importance XGBoost](../output/figures/04_feature_importance.png)
 
 ---
 
@@ -32,7 +32,7 @@
 
 ### Slide 2 — Lingkup, Kriteria Data, Web Scraping Python & Data Cleaning
 * **Lingkup & Kriteria Data:** Data sekunder deret waktu harian 6 tahun (**4 Januari 2021 – 18 Desember 2026**, **$N = 1.550$ hari kerja**), numerik kontinu tanpa nilai kosong, bebas anomali *bad-tick*, dan tersinkronisasi zona waktu. *(Catatan `US10Y`: "10 Tahun" adalah tenor surat utang acuan global yang diperdagangkan harian).*
-* **Bukti Web Scraping Python & Data Cleaning (`scraping_data/scrape_clean.py`):**
+* **Bukti Web Scraping Python & Data Cleaning (`src/scrape_clean.py`):**
   * Data mentah hasil *scraping* memiliki jumlah baris berbeda (`fed_rate_raw.csv`: 2.178 baris; `us10y_raw.csv`: 1.555 baris; `dxy_raw.csv`: 1.500 baris; `usdidr_raw.csv`: 1.551 baris + 18 *glitch*).
   * Setelah *Data Cleaning* sesuai kriteria (*merge* hari kerja, *forward-fill* libur, koreksi 18 *bad-tick* >1,7% dari median 31 hari) dihasilkan **`dataset_final_clean.csv` (1.550 baris seragam, 0 *missing value*)**.
 * **Tahap *Cleaning* Penting:**
@@ -43,7 +43,7 @@
 ---
 
 ### Slide 3 — Statistik Deskriptif & Tren Pergerakan 4 Variabel
-*(Tampilkan grafik `01_tren_4_variabel.png` dan tabel dari `scraping_data/hasil_olah/00_statistik_deskriptif.csv`)*
+*(Tampilkan grafik `01_tren_4_variabel.png` dan tabel dari `output/tables/00_statistik_deskriptif.csv`)*
 
 | Variabel | $N$ | Mean | Std. Dev | Min | Median | Max |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -64,7 +64,7 @@
 ---
 
 ### Slide 5 — Uji Stasioneritas (ADF) & 4 Uji Asumsi Klasik OLS
-*(Tampilkan grafik `05_diagnostik_asumsi_klasik.png` & data dari `scraping_data/hasil_olah/uji_asumsi_klasik.txt`)*
+*(Tampilkan grafik `05_diagnostik_asumsi_klasik.png` & data dari `output/tables/uji_asumsi_klasik.txt`)*
 
 | Uji Statistik | Model 1: OLS Level *(Diagnostik)* | **Model 2: OLS First Difference ($\Delta$) *(Model Utama)*** | Kesimpulan & Penanganan |
 | :--- | :--- | :--- | :--- |
@@ -77,7 +77,7 @@
 ---
 
 ### Slide 6 — Hasil Uji Hipotesis Regresi Linear Berganda (Dasar Kesimpulan: Model 2 First Difference + HAC)
-*(Sumber: `scraping_data/hasil_olah/ringkasan_uji_hipotesis.csv` — **Model 2 ditetapkan sebagai satu-satunya dasar kesimpulan uji hipotesis**, sedangkan OLS Level hanya pembanding diagnostik non-stasioner)*
+*(Sumber: `output/tables/ringkasan_uji_hipotesis.csv` — **Model 2 ditetapkan sebagai satu-satunya dasar kesimpulan uji hipotesis**, sedangkan OLS Level hanya pembanding diagnostik non-stasioner)*
 
 $$\Delta \text{USD\_IDR}_t = 2.05 + 30.10\,\Delta\text{Fed\_Rate}_{t-1} + 56.70\,\Delta\text{DXY}_{t-1} + 71.91\,\Delta\text{US10Y}_{t-1}$$
 
@@ -99,7 +99,7 @@ $$\Delta \text{USD\_IDR}_t = 2.05 + 30.10\,\Delta\text{Fed\_Rate}_{t-1} + 56.70\
 ---
 
 ### Slide 8 — Komparasi Prediksi Time-Series vs *Baseline Kurs Kemarin* (OLS vs XGBoost)
-*(Tampilkan Panel B dari grafik `03_prediksi_vs_aktual.png` dan tabel `scraping_data/hasil_olah/perbandingan_model.csv`)*
+*(Tampilkan Panel B dari grafik `03_prediksi_vs_aktual.png` dan tabel `output/tables/perbandingan_model.csv`)*
 
 Untuk menguji apakah akurasi model benar-benar berasal dari fitur makro AS (dan bukan sekadar "nebeng" angka kurs kemarin), kami menyertakan **`Baseline Naif (Kurs Kemarin)`** ($\hat{Y}_t = Y_{t-1}$, alias menebak perubahan $\widehat{\Delta Y}_t = 0$):
 

@@ -1,6 +1,7 @@
 import io
 import os
 import sys
+from pathlib import Path
 import requests
 import pandas as pd
 import yfinance as yf
@@ -8,6 +9,12 @@ import yfinance as yf
 START = "2021-01-01"
 END = "2026-12-18"
 HEADERS = {"User-Agent": "Mozilla/5.0"}
+
+ROOT = Path(__file__).resolve().parents[1]
+RAW = ROOT / "data" / "raw"
+PROC = ROOT / "data" / "processed"
+RAW.mkdir(parents=True, exist_ok=True)
+PROC.mkdir(parents=True, exist_ok=True)
 
 
 def scrape_fred(series_id, out_file):
@@ -18,7 +25,7 @@ def scrape_fred(series_id, out_file):
     r = requests.get(url, headers=HEADERS, timeout=30)
     r.raise_for_status()
     df = pd.read_csv(io.StringIO(r.text))
-    df.to_csv(out_file, index=False)
+    df.to_csv(RAW / out_file, index=False)
     print(f"[OK] {out_file}: {len(df)} baris")
 
 
@@ -29,7 +36,7 @@ def scrape_yahoo(ticker, out_file):
     )
     if isinstance(df.columns, pd.MultiIndex):
         df.columns = df.columns.get_level_values(0)
-    df[["Close"]].to_csv(out_file)
+    df[["Close"]].to_csv(RAW / out_file)
     print(f"[OK] {out_file}: {len(df)} baris")
 
 
@@ -41,7 +48,7 @@ def run_scraping():
 
 
 def load_clean(file, date_col, value_col, new_name):
-    df = pd.read_csv(file)
+    df = pd.read_csv(RAW / file)
     df = df.rename(columns={date_col: "Date", value_col: new_name})
     df = df[["Date", new_name]].copy()
     df["Date"] = pd.to_datetime(df["Date"], errors="coerce")
@@ -100,7 +107,7 @@ def run_cleaning():
     df = df.loc[START:END]
     df["USD_IDR"] = clean_bad_ticks(df["USD_IDR"], window=31, threshold=0.017)
 
-    df.to_csv("dataset_final_clean.csv")
+    df.to_csv(PROC / "dataset_final_clean.csv")
     print(f"[OK] dataset_final_clean.csv: {len(df)} baris")
     print(df.describe().round(2))
     print("\nCek data kosong:\n", df.isna().sum())
@@ -109,6 +116,6 @@ def run_cleaning():
 if __name__ == "__main__":
     raw_files = ["fed_rate_raw.csv", "us10y_raw.csv", "dxy_raw.csv", "usdidr_raw.csv"]
     clean_only = "--clean-only" in sys.argv
-    if not clean_only or not all(os.path.exists(f) for f in raw_files):
+    if not clean_only or not all(os.path.exists(RAW / f) for f in raw_files):
         run_scraping()
     run_cleaning()

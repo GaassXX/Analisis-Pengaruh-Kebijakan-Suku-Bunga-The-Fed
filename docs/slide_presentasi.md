@@ -12,7 +12,7 @@
 
 ## Daftar Cepat: Gambar Mana Masuk ke Slide Berapa?
 
-| Nama File Gambar / Tabel di `scraping_data/hasil_olah/` | Dipasang di Slide | Siapa yang Menjelaskan | Inti Cerita Gambarnya |
+| Nama File Gambar / Tabel di `output/` | Dipasang di Slide | Siapa yang Menjelaskan | Inti Cerita Gambarnya |
 | :--- | :---: | :---: | :--- |
 | Tabel `00_statistik_deskriptif.csv` + Gambar **`01_tren_4_variabel.png`** | **Slide 3** | **Fadhil** | Pergerakan 4 variabel 2021–2026 & kenapa di 2026 bunga Fed turun tapi Rupiah tetap tembus Rp18.400. |
 | Gambar **`02_heatmap_korelasi.png`** *(Kiri vs Kanan)* | **Slide 4** | **Rizqi** | Bedanya korelasi tren jangka panjang (Level) vs reaksi murni harian yang sudah stasioner ($\Delta$). |
@@ -76,7 +76,7 @@
 
 * **b) Gambar & Tabel di Slide (`01_tren_4_variabel.png` + `00_statistik_deskriptif.csv`):**
 
-![Pergerakan 4 Variabel Penelitian 2021-2026](scraping_data/hasil_olah/01_tren_4_variabel.png)
+![Pergerakan 4 Variabel Penelitian 2021-2026](../output/figures/01_tren_4_variabel.png)
 
 * **d) Bedah Visual Gambar Ini — Kenapa Grafiknya Bentuknya Begini?**
   1. **Garis Biru (Kiri Atas — `USD/IDR`):** Miring menanjak terus dari kiri ke kanan (Rp13.800-an ke Rp18.400-an). Ingat: di grafik kurs, **garis naik = Rupiah melemah** (butuh lebih banyak Rupiah buat beli 1 Dolar).
@@ -100,7 +100,7 @@
 
 * **b) Gambar di Slide (`02_heatmap_korelasi.png`):**
 
-![Heatmap Korelasi Pearson Level vs First Difference](scraping_data/hasil_olah/02_heatmap_korelasi.png)
+![Heatmap Korelasi Pearson Level vs First Difference](../output/figures/02_heatmap_korelasi.png)
 
 * **d) Bedah Visual Gambar Ini — Kenapa Warna Kiri & Kanan Beda Jauh?**
   1. **Cara baca warna:** Makin **merah pekat** mendekati `+1,00` artinya makin kompak bergerak searah; warna **abu-abu pucat** mendekati `0,00` artinya tidak bergerak barengan secara langsung.
@@ -123,7 +123,7 @@
 
 * **b) Gambar di Slide (`05_diagnostik_asumsi_klasik.png`):**
 
-![Diagnostik 4 Uji Asumsi Klasik OLS](scraping_data/hasil_olah/05_diagnostik_asumsi_klasik.png)
+![Diagnostik 4 Uji Asumsi Klasik OLS](../output/figures/05_diagnostik_asumsi_klasik.png)
 
 * **d) Bedah Visual 4 Panel Gambar Ini — Apa Arti Masing-masing Kotak?**
   1. **Kiri Atas (Histogram Biru — Normalitas):** Bentuknya sudah simetris seperti lonceng tepat di tengah angka `0` (artinya rata-rata tebakan tidak berat sebelah), tapi puncaknya agak lancip dan kakinya melebar ke kiri-kanan sampai $\pm$Rp300. Itu artinya di hari biasa kurs cuma goyang puluhan Rupiah, tapi sesekali ada hari "kejutan berita besar" yang bikin kurs loncat ratusan Rupiah.
@@ -177,7 +177,7 @@
 
 * **b) Gambar di Slide (`03_prediksi_vs_aktual.png` — Fokus Lihat PANEL A Bagian Atas):**
 
-![Komparasi Prediksi OLS vs XGBoost Panel A dan B](scraping_data/hasil_olah/03_prediksi_vs_aktual.png)
+![Komparasi Prediksi OLS vs XGBoost Panel A dan B](../output/figures/03_prediksi_vs_aktual.png)
 
 * **d) Bedah Visual PANEL A (Atas) — Kenapa Garis Oranye & Biru Jauh di Bawah Garis Hitam?**
   1. **Garis Hitam (`Aktual USD/IDR`):** Kurs asli di masa Test (akhir 2025–2026) yang terus menanjak dari Rp16.550 menembus **Rp18.427**.
@@ -232,7 +232,7 @@
 
 * **b) Gambar di Slide (`04_feature_importance.png`):**
 
-![Feature Importance XGBoost Statis vs Time-Series](scraping_data/hasil_olah/04_feature_importance.png)
+![Feature Importance XGBoost Statis vs Time-Series](../output/figures/04_feature_importance.png)
 
 * **d) Bedah Visual Gambar Ini — Kenapa Urutan Batang Kiri & Kanan Berubah Total?**
   1. **Batang Oranye (Kiri — Model Statis):** Batang `Fed_Rate` panjang sendirian sampai `0,57` (57%), sedangkan `DXY` pendek banget (`0,07`). Ini menjelaskan secara visual **kenapa XGBoost Statis tadi hancur di Slide 7**: dia terlalu menghafal angka `Fed_Rate` masa latihan!

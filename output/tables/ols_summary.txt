@@ -5,8 +5,8 @@
 Dep. Variable:                USD_IDR   R-squared:                       0.138
 Model:                            OLS   Adj. R-squared:                  0.136
 Method:                 Least Squares   F-statistic:                     59.24
-Date:                Tue, 22 Dec 2026   Prob (F-statistic):           3.02e-36
-Time:                        19:19:27   Log-Likelihood:                -8695.2
+Date:                Wed, 23 Dec 2026   Prob (F-statistic):           3.02e-36
+Time:                        21:40:00   Log-Likelihood:                -8695.2
 No. Observations:                1548   AIC:                         1.740e+04
 Df Residuals:                    1544   BIC:                         1.742e+04
 Df Model:                           3                                         
@@ -34,8 +34,8 @@ Notes:
 Dep. Variable:                USD_IDR   R-squared:                       0.858
 Model:                            OLS   Adj. R-squared:                  0.857
 Method:                 Least Squares   F-statistic:                     3106.
-Date:                Tue, 22 Dec 2026   Prob (F-statistic):               0.00
-Time:                        19:19:27   Log-Likelihood:                -11586.
+Date:                Wed, 23 Dec 2026   Prob (F-statistic):               0.00
+Time:                        21:40:00   Log-Likelihood:                -11586.
 No. Observations:                1550   AIC:                         2.318e+04
 Df Residuals:                    1546   BIC:                         2.320e+04
 Df Model:                           3                                         
@@ -65,8 +65,8 @@ strong multicollinearity or other numerical problems.
 Dep. Variable:                USD_IDR   R-squared:                       0.858
 Model:                            OLS   Adj. R-squared:                  0.857
 Method:                 Least Squares   F-statistic:                     315.5
-Date:                Tue, 22 Dec 2026   Prob (F-statistic):          9.16e-160
-Time:                        19:19:27   Log-Likelihood:                -11586.
+Date:                Wed, 23 Dec 2026   Prob (F-statistic):          9.16e-160
+Time:                        21:40:00   Log-Likelihood:                -11586.
 No. Observations:                1550   AIC:                         2.318e+04
 Df Residuals:                    1546   BIC:                         2.320e+04
 Df Model:                           3                                         

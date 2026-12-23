@@ -36,9 +36,9 @@ Repositori proyek **UAS Statistik** yang menganalisis pengaruh indikator moneter
   4. Tersinkronisasi secara zona waktu perdagangan (penutupan pasar AS sesi $t-1$ dipasangkan terhadap perubahan kurs Rupiah sesi $t$).
 
 ### 4. Tata Cara Pengolahan Data yang Direncanakan
-1. **Pencarian Data (*Web Scraping* dengan Python):** Penarikan otomatis menggunakan Python (`requests` pada *endpoint* grafik FRED dan `yfinance` pada Yahoo Finance) di `scraping_data/scrape_clean.py`.
+1. **Pencarian Data (*Web Scraping* dengan Python):** Penarikan otomatis menggunakan Python (`requests` pada *endpoint* grafik FRED dan `yfinance` pada Yahoo Finance) di `src/scrape_clean.py`.
 2. **Pembersihan Data (*Data Cleaning* Sesuai Kriteria):** Konversi tipe numerik & tanggal, penyatuan kalender kerja (*left-merge* & *forward-fill* hari libur), penghapusan duplikat/nilai kosong, serta koreksi 18 titik *bad-tick* harian menggunakan interpolasi linear.
-3. **Pengolahan Data Statistik & Algoritma Khusus (`scraping_data/analisis.py`):**
+3. **Pengolahan Data Statistik & Algoritma Khusus (`src/analisis.py`):**
    * Statistik Deskriptif & Analisis **Korelasi Pearson** (Level vs *First Difference*).
    * Uji Stasioneritas (**ADF Test**) & **4 Uji Asumsi Klasik** (Normalitas, Multikolinearitas VIF, Heteroskedastisitas Breusch-Pagan, Autokorelasi Durbin-Watson & Breusch-Godfrey + koreksi **Newey-West HAC**).
    * **Regresi Linear Berganda & Pengujian Hipotesa** (Uji F simultan & Uji t/z parsial pada Model 2 *First Difference + HAC*).
@@ -101,17 +101,23 @@ Berdasarkan seluruh tahapan pengolahan data, pengujian asumsi klasik, pengujian 
 
 ## Struktur Repositori
 ```text
-├── analisis_usd_idr_colab.ipynb          # Notebook interaktif siap jalan di Google Colab
-├── slide_presentasi.md                   # Skrip bicara 10 slide (dibagi 3 anggota), bedah grafik, kamus angka & Q&A
-├── panduan.md                            # Referensi detail hasil analisis & metodologi UAS
+├── README.md
 ├── requirements.txt                      # Daftar dependensi Python
-└── scraping_data/
-    ├── scrape_clean.py                   # Skrip scraping FRED & Yahoo Finance + pembersih bad-tick
-    ├── analisis.py                       # Skrip analisis statistik OLS, uji asumsi klasik & XGBoost
-    ├── export_excel.py                   # Skrip ekspor dataset & hasil uji ke workbook Excel 7 sheet
-    ├── dataset_final_clean.csv           # Dataset bersih harian (2021-2026, 1.550 observasi)
-    ├── dataset_final_clean.xlsx          # Workbook Excel rapi (Dataset + 6 tab hasil uji statistik)
-    └── hasil_olah/                       # Output grafik (.png) dan tabel hasil uji (.csv / .txt)
+├── analisis_usd_idr_colab.ipynb          # Notebook interaktif siap jalan di Google Colab
+├── src/
+│   ├── scrape_clean.py                   # Skrip scraping FRED & Yahoo Finance + pembersih bad-tick
+│   ├── analisis.py                       # Skrip analisis statistik OLS, uji asumsi klasik & XGBoost
+│   └── export_excel.py                   # Skrip ekspor dataset & hasil uji ke workbook Excel 7 sheet
+├── data/
+│   ├── raw/                              # Data mentah hasil scraping (fed_rate, us10y, dxy, usdidr)
+│   └── processed/                        # dataset_final_clean.csv (1.550 observasi) & .xlsx (7 sheet)
+├── output/
+│   ├── figures/                          # Grafik hasil analisis (.png)
+│   └── tables/                           # Tabel hasil uji statistik (.csv / .txt)
+└── docs/
+    ├── panduan.md                        # Referensi detail hasil analisis & metodologi UAS
+    ├── slide_presentasi.md               # Skrip bicara 10 slide (dibagi 3 anggota), bedah grafik, kamus angka & Q&A
+    └── ringkasan_presentasi.md           # Ringkasan daftar output untuk presentasi
 ```
 
 ---
@@ -122,7 +128,7 @@ python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 
-cd scraping_data
-python scrape_clean.py --clean-only
-python analisis.py
+python src/scrape_clean.py --clean-only   # hapus --clean-only untuk scraping ulang
+python src/analisis.py
+python src/export_excel.py
 ```

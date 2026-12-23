@@ -1,6 +1,6 @@
 # RINGKASAN HASIL ANALISIS & OUTPUT PROYEK UAS STATISTIK (KELOMPOK 8)
 
-Seluruh hasil pengolahan data terbaru telah tersimpan dan tersinkronisasi penuh di folder `scraping_data/hasil_olah/`:
+Seluruh hasil pengolahan data terbaru telah tersimpan dan tersinkronisasi penuh di folder `output/`:
 
 ## 1. Daftar File Output
 - `00_statistik_deskriptif.csv`: Tabel N (1.550), Mean, Std Dev, Min, Q1, Median, Q3, Max untuk keempat variabel.

@@ -15,6 +15,7 @@ Tahapan Analisis (Standar UAS Statistik):
 """
 import os
 import warnings
+from pathlib import Path
 warnings.filterwarnings("ignore", category=FutureWarning)
 import numpy as np
 import pandas as pd
@@ -31,8 +32,12 @@ from statsmodels.stats.diagnostic import het_breuschpagan, acorr_breusch_godfrey
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 from xgboost import XGBRegressor
 
-OUT = "hasil_olah"
-os.makedirs(OUT, exist_ok=True)
+ROOT = Path(__file__).resolve().parents[1]
+PROC = ROOT / "data" / "processed"
+FIG = ROOT / "output" / "figures"
+TAB = ROOT / "output" / "tables"
+FIG.mkdir(parents=True, exist_ok=True)
+TAB.mkdir(parents=True, exist_ok=True)
 
 TARGET = "USD_IDR"
 FITUR = ["Fed_Rate", "DXY", "US10Y"]
@@ -40,7 +45,7 @@ SEMUA_KOLOM = [TARGET] + FITUR
 
 sns.set_theme(style="whitegrid", context="notebook")
 
-df = pd.read_csv("dataset_final_clean.csv", parse_dates=["Date"], index_col="Date")
+df = pd.read_csv(PROC / "dataset_final_clean.csv", parse_dates=["Date"], index_col="Date")
 print(f"Data bersih: {len(df)} hari kerja ({df.index.min().date()} s.d. {df.index.max().date()})\n")
 
 # Indeks pembagian Train (80%) dan Test (20%) untuk penanda grafik & pemodelan
@@ -54,7 +59,7 @@ desc = df[SEMUA_KOLOM].describe().T
 desc["median"] = df[SEMUA_KOLOM].median()
 desc = desc[["count", "mean", "std", "min", "25%", "median", "75%", "max"]]
 desc.columns = ["N", "Mean", "Std_Dev", "Min", "Q1_25%", "Median", "Q3_75%", "Max"]
-desc.round(3).to_csv(f"{OUT}/00_statistik_deskriptif.csv")
+desc.round(3).to_csv(f"{TAB}/00_statistik_deskriptif.csv")
 print("=== 1. STATISTIK DESKRIPTIF ===")
 print(desc.round(2), "\n")
 
@@ -75,7 +80,7 @@ for ax, (col, judul, warna) in zip(axes.flat, meta_plot):
 fig.suptitle("Pergerakan Variabel Penelitian Periode 2021–2026 (Train 80% vs Test 20%)",
              fontsize=13, fontweight="bold")
 fig.tight_layout()
-plt.savefig(f"{OUT}/01_tren_4_variabel.png", dpi=160)
+plt.savefig(f"{FIG}/01_tren_4_variabel.png", dpi=160)
 plt.close()
 
 # ============================================================
@@ -106,7 +111,7 @@ axes[0].set_title("Korelasi Pearson - Data Level\n(Tren Jangka Panjang)", fontwe
 sns.heatmap(kor_diff, annot=True, fmt=".2f", cmap="coolwarm", vmin=-1, vmax=1, ax=axes[1])
 axes[1].set_title("Korelasi Pearson - First Difference (Δ)\n(Sesi Pasar AS t-1 terhadap USD/IDR t)", fontweight="bold")
 fig.tight_layout()
-plt.savefig(f"{OUT}/02_heatmap_korelasi.png", dpi=160)
+plt.savefig(f"{FIG}/02_heatmap_korelasi.png", dpi=160)
 plt.close()
 
 # ============================================================
@@ -126,7 +131,7 @@ for col in SEMUA_KOLOM:
         "Status_Diff": "Stasioner" if p_dif < 0.05 else "Tidak Stasioner",
     })
 adf_df = pd.DataFrame(adf_rows)
-adf_df.to_csv(f"{OUT}/uji_stasioneritas_adf.csv", index=False)
+adf_df.to_csv(f"{TAB}/uji_stasioneritas_adf.csv", index=False)
 print("=== 3A. UJI STASIONERITAS AUGMENTED DICKEY-FULLER (ADF) ===")
 print(adf_df.to_string(index=False), "\n")
 
@@ -139,7 +144,7 @@ vif_df = pd.DataFrame({
     "VIF_FirstDiff": [variance_inflation_factor(X_dif_const.values, i + 1) for i in range(len(FITUR))],
 })
 vif_df["Kesimpulan"] = np.where(vif_df["VIF_Level"] < 10, "Lolos (< 10)", "Multikolinearitas")
-vif_df.round(3).to_csv(f"{OUT}/vif.csv", index=False)
+vif_df.round(3).to_csv(f"{TAB}/vif.csv", index=False)
 print("=== 3B. UJI MULTIKOLINEARITAS (VIF) ===")
 print(vif_df.round(3).to_string(index=False), "\n")
 
@@ -173,7 +178,7 @@ asumsi_df = pd.DataFrame([
     ringkas_asumsi("OLS_Level", ols_lvl),
     ringkas_asumsi("OLS_First_Difference", ols_dif),
 ])
-asumsi_df.to_csv(f"{OUT}/ringkasan_asumsi_klasik.csv", index=False)
+asumsi_df.to_csv(f"{TAB}/ringkasan_asumsi_klasik.csv", index=False)
 
 laporan_asumsi = f"""========================================================================
 RINGKASAN UJI STASIONERITAS & 4 UJI ASUMSI KLASIK REGRESI LINEAR BERGANDA
@@ -215,7 +220,7 @@ RINGKASAN UJI STASIONERITAS & 4 UJI ASUMSI KLASIK REGRESI LINEAR BERGANDA
         homoskedastis, dan autokorelasi sisanya telah dikoreksi dengan HAC.
 """
 print(laporan_asumsi)
-with open(f"{OUT}/uji_asumsi_klasik.txt", "w", encoding="utf-8") as f:
+with open(f"{TAB}/uji_asumsi_klasik.txt", "w", encoding="utf-8") as f:
     f.write(laporan_asumsi)
 
 # Grafik 05: Diagnostik Asumsi Klasik (OLS Level vs OLS First Difference)
@@ -249,13 +254,13 @@ ax_r.legend(loc="upper left", fontsize=8.5)
 
 fig.suptitle("Diagnostik Uji Asumsi Klasik Regresi Linear Berganda", fontsize=13, fontweight="bold")
 fig.tight_layout()
-plt.savefig(f"{OUT}/05_diagnostik_asumsi_klasik.png", dpi=160)
+plt.savefig(f"{FIG}/05_diagnostik_asumsi_klasik.png", dpi=160)
 plt.close()
 
 # ============================================================
 # 4. UJI HIPOTESIS OLS (MODEL 2 FIRST DIFF HAC = DASAR KESIMPULAN UTAMA)
 # ============================================================
-with open(f"{OUT}/ols_summary.txt", "w", encoding="utf-8") as f:
+with open(f"{TAB}/ols_summary.txt", "w", encoding="utf-8") as f:
     f.write("=== MODEL UTAMA (MODEL 2): OLS FIRST DIFFERENCE (Δ / STASIONER) + ROBUST HAC ===\n")
     f.write("(Digunakan sebagai dasar kesimpulan utama uji hipotesis penelitian)\n")
     f.write(str(ols_dif_hac.summary()))
@@ -285,7 +290,7 @@ for label, peran, mod in daftar_model_ols:
             "F_pvalue": round(float(mod.f_pvalue), 4),
         })
 hip_df = pd.DataFrame(hipotesis_rows)
-hip_df.to_csv(f"{OUT}/ringkasan_uji_hipotesis.csv", index=False)
+hip_df.to_csv(f"{TAB}/ringkasan_uji_hipotesis.csv", index=False)
 
 print("=== 4. RINGKASAN UJI HIPOTESIS (MODEL 2 FIRST DIFF HAC = DASAR KESIMPULAN UTAMA) ===")
 print(hip_df.to_string(index=False), "\n")
@@ -404,7 +409,7 @@ hasil_perbandingan = pd.DataFrame({
 
 print("=== 5. PERBANDINGAN AKURASI PREDIKSI PADA DATA TEST (20% TERBARU) ===")
 print(hasil_perbandingan.round(4), "\n")
-hasil_perbandingan.round(4).to_csv(f"{OUT}/perbandingan_model.csv")
+hasil_perbandingan.round(4).to_csv(f"{TAB}/perbandingan_model.csv")
 
 # Grafik 03: Prediksi vs Aktual (2 Panel: Statis vs Time-Series Dinamis + Baseline Kurs Kemarin)
 fig, axes = plt.subplots(2, 1, figsize=(12, 8.5), sharex=True)
@@ -441,7 +446,7 @@ axes[1].set_title("B. Baseline Kurs Kemarin vs Model Time-Series Dinamis (First 
 axes[1].legend(loc="upper left", fontsize=8.2)
 
 fig.tight_layout()
-plt.savefig(f"{OUT}/03_prediksi_vs_aktual.png", dpi=160)
+plt.savefig(f"{FIG}/03_prediksi_vs_aktual.png", dpi=160)
 plt.close()
 
 # Grafik 04: Feature Importance XGBoost (Statis vs Time-Series)
@@ -458,9 +463,9 @@ axes[1].set_title("Feature Importance XGBoost\n(Model Time-Series Δ + Lag)", fo
 axes[1].set_xlabel("Relative Importance")
 
 fig.tight_layout()
-plt.savefig(f"{OUT}/04_feature_importance.png", dpi=160)
+plt.savefig(f"{FIG}/04_feature_importance.png", dpi=160)
 plt.close()
 
 print("=== 6. FEATURE IMPORTANCE XGBOOST (TIME-SERIES Δ + LAG) ===")
 print(imp_ts.sort_values(ascending=False).round(4))
-print(f"\n[SELESAI] Seluruh tabel & grafik UAS tersimpan di folder '{OUT}/'.")
+print(f"\n[SELESAI] Seluruh tabel & grafik UAS tersimpan di '{FIG}' dan '{TAB}'.")
