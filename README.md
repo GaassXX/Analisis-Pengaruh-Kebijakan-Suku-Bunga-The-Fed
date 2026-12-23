@@ -117,7 +117,8 @@ Berdasarkan seluruh tahapan pengolahan data, pengujian asumsi klasik, pengujian 
 └── docs/
     ├── panduan.md                        # Referensi detail hasil analisis & metodologi UAS
     ├── slide_presentasi.md               # Skrip bicara 10 slide (dibagi 3 anggota), bedah grafik, kamus angka & Q&A
-    └── ringkasan_presentasi.md           # Ringkasan daftar output untuk presentasi
+    ├── ringkasan_presentasi.md           # Ringkasan daftar output untuk presentasi
+    └── scraping.md                       # Penjelasan terukur web scraping, cleaning, dan panduan demo
 ```
 
 ---
