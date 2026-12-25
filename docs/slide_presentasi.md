@@ -47,21 +47,25 @@
 
 * **a) Poin Siap Salin ke PPT/Canva:**
   * **Lingkup Data (6 Tahun):** Deret waktu harian **4 Januari 2021 – 18 Desember 2026** (**$N = 1.550$ hari kerja**). *(Catatan `US10Y`: "10 Tahun" adalah tenor surat utang patokan global yang diperdagangkan & berubah nilainya setiap hari)*.
-  * **Kriteria Data & Web Scraping Python (`scrape_clean.py`):** Data numerik harian resmi, ditarik otomatis dengan Python `requests` dari **FRED** (`DFF`, `DGS10`) dan `yfinance` dari **Yahoo Finance** (`DX-Y.NYB`, `USDIDR=X`).
+  * **Kriteria Data & Web Scraping Manual Python (`src/scrape_clean.py`):** Data numerik harian resmi, ditarik dengan *web scraping* manual menggunakan `requests` + `BeautifulSoup` (ekstraksi metadata HTML & CSV dari **FRED**) dan `requests` + parsing JSON manual (dari *endpoint* grafik **Yahoo Finance**):
+    * **FRED `DFF`:** `https://fred.stlouisfed.org/series/DFF` & `https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFF`
+    * **FRED `DGS10`:** `https://fred.stlouisfed.org/series/DGS10` & `https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10`
+    * **Yahoo Finance `DX-Y.NYB`:** `https://query1.finance.yahoo.com/v8/finance/chart/DX-Y.NYB`
+    * **Yahoo Finance `USDIDR=X`:** `https://query1.finance.yahoo.com/v8/finance/chart/USDIDR=X`
   * **Data Cleaning Sesuai Kriteria (*Before $\to$ After*):** Penyatuan kalender hari kerja (*forward-fill* libur), hapus nilai kosong, koreksi **18 titik *bad-tick/glitch*** (>1,7% dari median 31 hari) $\to$ menghasilkan **1.550 baris bersih (0 *missing value*)**.
   * **Penyesuaian Zona Waktu:** Pasar Rupiah tutup sore sebelum pasar AS buka malamnya $\to$ perubahan Rupiah hari-$t$ ($\Delta \text{USD/IDR}_t$) dipasangkan dengan perubahan pasar AS sesi semalam ($\Delta X_{t-1}$).
 * **b) Visual di Slide:** Tabel Bukti *Before vs After Data Cleaning* + contoh baris `dataset_final_clean.xlsx`:
 
 | File Data | Tahap | Jumlah Baris | Keterangan Hasil Scraping & Cleaning Python |
 | :--- | :---: | :---: | :--- |
-| `fed_rate_raw.csv` | Mentah (*Scraping* FRED) | 2.178 baris | Termasuk Sabtu–Minggu |
-| `us10y_raw.csv` | Mentah (*Scraping* FRED) | 1.555 baris | Ada baris kosong di hari libur obligasi AS |
-| `dxy_raw.csv` | Mentah (*Scraping* Yahoo) | 1.500 baris | Hari bursa berjangka AS |
-| `usdidr_raw.csv` | Mentah (*Scraping* Yahoo) | 1.551 baris | Ada 18 titik *bad-tick/glitch* kuotasi |
-| **`dataset_final_clean.csv`** | **Final (*Data Cleaning*)** | **1.550 baris** | **Seragam, 0 *missing value*, 18 *glitch* bersih** |
+| [`fed_rate_raw.csv`](../data/raw/fed_rate_raw.csv) | Mentah (*Scraping* FRED: `requests` + `BeautifulSoup`) | 2.178 baris | Termasuk Sabtu–Minggu |
+| [`us10y_raw.csv`](../data/raw/us10y_raw.csv) | Mentah (*Scraping* FRED: `requests` + `BeautifulSoup`) | 1.555 baris | Ada baris kosong di hari libur obligasi AS |
+| [`dxy_raw.csv`](../data/raw/dxy_raw.csv) | Mentah (*Scraping* Yahoo: `requests` JSON manual) | 1.500 baris | Hari bursa berjangka AS |
+| [`usdidr_raw.csv`](../data/raw/usdidr_raw.csv) | Mentah (*Scraping* Yahoo: `requests` JSON manual) | 1.551 baris | Ada 18 titik *bad-tick/glitch* kuotasi |
+| **[`dataset_final_clean.csv`](../data/processed/dataset_final_clean.csv)** | **Final (*Data Cleaning*)** | **1.550 baris** | **Seragam, 0 *missing value*, 18 *glitch* bersih** |
 
 * **c) Skrip Bicara ("Cara Ngomong" — Fadhil):**
-  > *"Masuk ke Slide 2 tentang lingkup, kriteria, scraping, dan cleaning data. Lingkup data kami adalah data harian 6 tahun dari Januari 2021 sampai Desember 2026. Sekilas info soal variabel US10Y: angka '10 Tahun' itu adalah jenis tenor surat utang pemerintah AS yang jadi patokan investor global, dan yield-nya bergerak setiap hari kerja sehingga bisa diteliti harian selama 6 tahun. Untuk pencarian data, kami melakukan web scraping memakai Python — library requests ke web FRED dan yfinance ke Yahoo Finance. Seperti terlihat di tabel, jumlah baris mentah awalnya beda-beda dari 1.500 sampai 2.178 baris dan masih ada data kosong serta 18 titik glitch lonjakan palsu. Setelah dilakukan data cleaning sesuai kriteria yang kami rencanakan, terbentuk dataset bersih 1.550 hari kerja tanpa nilai kosong, yang juga sudah disesuaikan perbedaan zona waktu pasar AS semalam terhadap pasar Rupiah hari ini."*
+  > *"Masuk ke Slide 2 tentang lingkup, kriteria, scraping, dan cleaning data. Lingkup data kami adalah data harian 6 tahun dari Januari 2021 sampai Desember 2026. Sekilas info soal variabel US10Y: angka '10 Tahun' itu adalah jenis tenor surat utang pemerintah AS yang jadi patokan investor global, dan yield-nya bergerak setiap hari kerja sehingga bisa diteliti harian selama 6 tahun. Untuk pencarian data, kami melakukan web scraping manual memakai Python — menggunakan library requests dan BeautifulSoup untuk mengambil metadata HTML sekaligus CSV dari situs FRED, serta requests dengan parsing JSON manual langsung ke endpoint grafik Yahoo Finance. Seperti terlihat di tabel, jumlah baris mentah awalnya beda-beda dari 1.500 sampai 2.178 baris dan masih ada data kosong serta 18 titik glitch lonjakan palsu. Setelah dilakukan data cleaning sesuai kriteria yang kami rencanakan, terbentuk dataset bersih 1.550 hari kerja tanpa nilai kosong, yang juga sudah disesuaikan perbedaan zona waktu pasar AS semalam terhadap pasar Rupiah hari ini."*
 
 ---
 
@@ -282,7 +286,7 @@
      * **RMSE (Rp):** Rata-rata melesetnya dalam Rupiah (makin kecil makin jago: Rp71,41 $\to$ turun ke Rp67,53 di OLS $\to$ turun lagi ke **Rp66,62** di XGBoost).
      * **MAPE (%):** Rata-rata persentase melesetnya (cuma meleset **0,25%** dari harga kurs aktual!).
      * **$R^2$ Level (`0,9858` vs `0,9876`):** Kelihatan hampir 99% karena kurs hari ini memang 98,6% mirip kurs kemarin.
-     * **$R^2_\Delta$ (`~0%` vs `10,0%` vs `12,4%`):** Pengukur kejujuran yang paling adil — murni menilai seberapa jago model menebak **selisih naik/turunnya kurs besok dibanding hari ini**. Kurs kemarin nilainya 0%, OLS 10,0%, dan XGBoost menang di 12,4%!
+     * **$R^2_\Delta$ (`~0%` vs `10,0%` vs `12,4%`):** Pengukur kejujuran yang paling adil — murni menilai seberapa jago model menebak **selisih naik/turunnya kurs hari-$t$ dibanding kemarin**. Kurs kemarin nilainya 0%, OLS 10,0%, dan XGBoost menang di 12,4%!
 
 ---
 

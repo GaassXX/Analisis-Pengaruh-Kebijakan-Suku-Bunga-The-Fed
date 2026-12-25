@@ -1,6 +1,6 @@
 # Analisis Pengaruh Kebijakan Suku Bunga The Fed, Indeks Dolar AS (DXY), dan Yield Obligasi AS 10 Tahun terhadap Nilai Tukar USD/IDR Periode 2021–2026 Menggunakan Regresi Linear Berganda dan XGBoost
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/GaassXX/Analisis-Pengaruh-Kebijakan-Suku-Bunga-The-Fed/blob/main/analisis_usd_idr_colab.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/GaassXX/Pengaruh_Makro_AS_USD-IDR/blob/main/analisis_usd_idr_colab.ipynb)
 
 ### Mata Kuliah: Statistik — Kelompok 8
 | NIM | Nama Anggota |
@@ -36,7 +36,7 @@ Repositori proyek **UAS Statistik** yang menganalisis pengaruh indikator moneter
   4. Tersinkronisasi secara zona waktu perdagangan (penutupan pasar AS sesi $t-1$ dipasangkan terhadap perubahan kurs Rupiah sesi $t$).
 
 ### 4. Tata Cara Pengolahan Data yang Direncanakan
-1. **Pencarian Data (*Web Scraping* dengan Python):** Penarikan otomatis menggunakan Python (`requests` pada *endpoint* grafik FRED dan `yfinance` pada Yahoo Finance) di `src/scrape_clean.py`.
+1. **Pencarian Data (*Web Scraping* Manual dengan Python):** Penarikan otomatis tanpa pustaka pembungkus (*wrapper*) instan, menggunakan Python `requests` + `BeautifulSoup` (ekstraksi metadata HTML & CSV dari FRED) serta `requests` + parsing JSON manual (dari *endpoint* grafik Yahoo Finance) di `src/scrape_clean.py`.
 2. **Pembersihan Data (*Data Cleaning* Sesuai Kriteria):** Konversi tipe numerik & tanggal, penyatuan kalender kerja (*left-merge* & *forward-fill* hari libur), penghapusan duplikat/nilai kosong, serta koreksi 18 titik *bad-tick* harian menggunakan interpolasi linear.
 3. **Pengolahan Data Statistik & Algoritma Khusus (`src/analisis.py`):**
    * Statistik Deskriptif & Analisis **Korelasi Pearson** (Level vs *First Difference*).
@@ -48,10 +48,10 @@ Repositori proyek **UAS Statistik** yang menganalisis pengaruh indikator moneter
 ### 5. Bukti Hasil Web Scraping Python & Data Cleaning (*Before vs After*)
 | Tahap & Nama File | Sumber Scraping Python | Jumlah Baris | Kondisi Data |
 | :--- | :--- | :---: | :--- |
-| `fed_rate_raw.csv` *(Mentah)* | `requests` $\to$ FRED (`DFF`) | 2.178 baris | Termasuk hari Sabtu–Minggu (kalender penuh) |
-| `us10y_raw.csv` *(Mentah)* | `requests` $\to$ FRED (`DGS10`) | 1.555 baris | Terdapat nilai kosong pada hari libur obligasi AS |
-| `dxy_raw.csv` *(Mentah)* | `yfinance` $\to$ Yahoo (`DX-Y.NYB`) | 1.500 baris | Kalender hari bursa berjangka AS |
-| `usdidr_raw.csv` *(Mentah)* | `yfinance` $\to$ Yahoo (`USDIDR=X`) | 1.551 baris | Terdapat 18 titik *bad-tick/glitch* kuotasi harian |
+| `fed_rate_raw.csv` *(Mentah)* | `requests` + `BeautifulSoup` $\to$ FRED (`DFF`) | 2.178 baris | Termasuk hari Sabtu–Minggu (kalender penuh) |
+| `us10y_raw.csv` *(Mentah)* | `requests` + `BeautifulSoup` $\to$ FRED (`DGS10`) | 1.555 baris | Terdapat nilai kosong pada hari libur obligasi AS |
+| `dxy_raw.csv` *(Mentah)* | `requests` (JSON manual) $\to$ Yahoo (`DX-Y.NYB`) | 1.500 baris | Kalender hari bursa berjangka AS |
+| `usdidr_raw.csv` *(Mentah)* | `requests` (JSON manual) $\to$ Yahoo (`USDIDR=X`) | 1.551 baris | Terdapat 18 titik *bad-tick/glitch* kuotasi harian |
 | **`dataset_final_clean.csv` *(Bersih)*** | **Hasil Merge & Cleaning Sesuai Kriteria** | **1.550 baris** | **Seragam, 0 *missing value*, 18 *glitch* terkoreksi** |
 
 ---

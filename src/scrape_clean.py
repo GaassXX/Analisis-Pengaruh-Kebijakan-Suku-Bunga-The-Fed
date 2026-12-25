@@ -1,13 +1,17 @@
 import io
 import os
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
-import requests
+from zoneinfo import ZoneInfo
+
 import pandas as pd
-import yfinance as yf
+import requests
+from bs4 import BeautifulSoup
 
 START = "2021-01-01"
 END = "2026-12-18"
+YAHOO_END = "2026-12-19"
 HEADERS = {"User-Agent": "Mozilla/5.0"}
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,7 +21,36 @@ RAW.mkdir(parents=True, exist_ok=True)
 PROC.mkdir(parents=True, exist_ok=True)
 
 
+def scrape_fred_metadata(series_id):
+    """Scrape HTML halaman seri FRED dengan BeautifulSoup untuk ambil judul & info update."""
+    page_url = f"https://fred.stlouisfed.org/series/{series_id}"
+    r = requests.get(page_url, headers=HEADERS, timeout=30)
+    r.raise_for_status()
+    soup = BeautifulSoup(r.text, "html.parser")
+
+    title_el = soup.find("h1", id="series-title-text-container") or soup.find("h1")
+    title = (
+        title_el.get_text(" ", strip=True)
+        if title_el
+        else (soup.title.get_text(strip=True) if soup.title else series_id)
+    )
+
+    updated = "Informasi update tidak ditemukan"
+    for span in soup.select("span.updated-text"):
+        txt = span.get_text(" ", strip=True)
+        if "Updated" in txt:
+            updated = txt
+            break
+    else:
+        upd_node = soup.find(string=lambda t: t and "Updated:" in t)
+        if upd_node and upd_node.parent:
+            updated = upd_node.parent.get_text(" ", strip=True)
+
+    print(f"[META] FRED {series_id}: {title} | {updated}")
+
+
 def scrape_fred(series_id, out_file):
+    scrape_fred_metadata(series_id)
     url = (
         "https://fred.stlouisfed.org/graph/fredgraph.csv"
         f"?id={series_id}&cosd={START}&coed={END}"
@@ -30,14 +63,31 @@ def scrape_fred(series_id, out_file):
 
 
 def scrape_yahoo(ticker, out_file):
-    df = yf.download(
-        ticker, start=START, end="2026-12-19",
-        auto_adjust=False, progress=False,
-    )
-    if isinstance(df.columns, pd.MultiIndex):
-        df.columns = df.columns.get_level_values(0)
-    df[["Close"]].to_csv(RAW / out_file)
-    print(f"[OK] {out_file}: {len(df)} baris")
+    period1 = int(datetime.strptime(START, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp())
+    period2 = int(datetime.strptime(YAHOO_END, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp())
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
+    params = {"period1": period1, "period2": period2, "interval": "1d"}
+
+    r = requests.get(url, params=params, headers=HEADERS, timeout=30)
+    r.raise_for_status()
+    payload = r.json()["chart"]["result"][0]
+
+    meta = payload.get("meta", {})
+    tz_name = meta.get("exchangeTimezoneName", "UTC")
+    tz = ZoneInfo(tz_name)
+    timestamps = payload.get("timestamp", [])
+    closes = payload["indicators"]["quote"][0]["close"]
+
+    rows = []
+    for ts, close in zip(timestamps, closes):
+        if close is None:
+            continue
+        date_str = datetime.fromtimestamp(ts, tz=tz).strftime("%Y-%m-%d")
+        rows.append({"Date": date_str, "Close": close})
+
+    df = pd.DataFrame(rows).drop_duplicates(subset=["Date"], keep="last")
+    df.to_csv(RAW / out_file, index=False)
+    print(f"[OK] {out_file}: {len(df)} baris (tz={tz_name})")
 
 
 def run_scraping():

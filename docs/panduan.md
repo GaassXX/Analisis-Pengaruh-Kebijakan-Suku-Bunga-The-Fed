@@ -26,7 +26,7 @@
 * **Poin Tujuan Penyelesaian Masalah:**
   1. Menguji pengaruh simultan (Uji F) dan parsial (Uji t) dari Suku Bunga The Fed (`Fed_Rate`), Indeks Dolar AS (`DXY`), dan Yield Obligasi AS 10 Tahun (`US10Y`) terhadap perubahan nilai tukar `USD/IDR` (2021–2026).
   2. Membandingkan akurasi prediksi pendekatan parametrik (**Regresi Linear Berganda / OLS**) vs algoritma khusus (**XGBoost Regressor**) dengan tolok ukur objektif (*Baseline Kurs Kemarin*).
-* **Tata Cara Pengolahan Data yang Direncanakan:** *Web Scraping Python (`requests` & `yfinance`)* $\to$ *Data Cleaning Sesuai Kriteria* $\to$ *Korelasi Pearson & 4 Uji Asumsi Klasik* $\to$ *Uji Hipotesa Regresi OLS & Algoritma XGBoost* $\to$ *Penarikan Kesimpulan*.
+* **Tata Cara Pengolahan Data yang Direncanakan:** *Web Scraping Manual Python (`requests`, `BeautifulSoup`, & parsing JSON/CSV)* $\to$ *Data Cleaning Sesuai Kriteria* $\to$ *Korelasi Pearson & 4 Uji Asumsi Klasik* $\to$ *Uji Hipotesa Regresi OLS & Algoritma XGBoost* $\to$ *Penarikan Kesimpulan*.
 
 ---
 
